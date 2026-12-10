@@ -19,22 +19,6 @@ from .slotted_placement_relationships import SlottedPlacementRelationships
 class PlacementFormatUnion_Placement(UniversalBaseModel):
     """
     Discriminated union for placement resources keyed on type
-
-    Examples
-    --------
-    from kard.organizations.placements import (
-        PlacementAttributes,
-        PlacementFormatUnion_Placement,
-    )
-
-    PlacementFormatUnion_Placement(
-        id="01961e5a-b74c-7d42-8456-d3a1f2c90e71",
-        attributes=PlacementAttributes(
-            name="Homepage Banner",
-            organization_id="org-123",
-            available_slots=5,
-        ),
-    )
     """
 
     type: typing.Literal["placement"] = "placement"
@@ -55,22 +39,6 @@ class PlacementFormatUnion_Placement(UniversalBaseModel):
 class PlacementFormatUnion_PlacementPushNotification(UniversalBaseModel):
     """
     Discriminated union for placement resources keyed on type
-
-    Examples
-    --------
-    from kard.organizations.placements import (
-        PlacementAttributes,
-        PlacementFormatUnion_Placement,
-    )
-
-    PlacementFormatUnion_Placement(
-        id="01961e5a-b74c-7d42-8456-d3a1f2c90e71",
-        attributes=PlacementAttributes(
-            name="Homepage Banner",
-            organization_id="org-123",
-            available_slots=5,
-        ),
-    )
     """
 
     type: typing.Literal["placementPushNotification"] = "placementPushNotification"
@@ -91,22 +59,6 @@ class PlacementFormatUnion_PlacementPushNotification(UniversalBaseModel):
 class PlacementFormatUnion_PlacementEmail(UniversalBaseModel):
     """
     Discriminated union for placement resources keyed on type
-
-    Examples
-    --------
-    from kard.organizations.placements import (
-        PlacementAttributes,
-        PlacementFormatUnion_Placement,
-    )
-
-    PlacementFormatUnion_Placement(
-        id="01961e5a-b74c-7d42-8456-d3a1f2c90e71",
-        attributes=PlacementAttributes(
-            name="Homepage Banner",
-            organization_id="org-123",
-            available_slots=5,
-        ),
-    )
     """
 
     type: typing.Literal["placementEmail"] = "placementEmail"
@@ -127,22 +79,6 @@ class PlacementFormatUnion_PlacementEmail(UniversalBaseModel):
 class PlacementFormatUnion_PlacementBatchActivation(UniversalBaseModel):
     """
     Discriminated union for placement resources keyed on type
-
-    Examples
-    --------
-    from kard.organizations.placements import (
-        PlacementAttributes,
-        PlacementFormatUnion_Placement,
-    )
-
-    PlacementFormatUnion_Placement(
-        id="01961e5a-b74c-7d42-8456-d3a1f2c90e71",
-        attributes=PlacementAttributes(
-            name="Homepage Banner",
-            organization_id="org-123",
-            available_slots=5,
-        ),
-    )
     """
 
     type: typing.Literal["placementBatchActivation"] = "placementBatchActivation"
@@ -163,22 +99,6 @@ class PlacementFormatUnion_PlacementBatchActivation(UniversalBaseModel):
 class PlacementFormatUnion_PlacementGroup(UniversalBaseModel):
     """
     Discriminated union for placement resources keyed on type
-
-    Examples
-    --------
-    from kard.organizations.placements import (
-        PlacementAttributes,
-        PlacementFormatUnion_Placement,
-    )
-
-    PlacementFormatUnion_Placement(
-        id="01961e5a-b74c-7d42-8456-d3a1f2c90e71",
-        attributes=PlacementAttributes(
-            name="Homepage Banner",
-            organization_id="org-123",
-            available_slots=5,
-        ),
-    )
     """
 
     type: typing.Literal["placementGroup"] = "placementGroup"
@@ -196,21 +116,6 @@ class PlacementFormatUnion_PlacementGroup(UniversalBaseModel):
             extra = pydantic.Extra.allow
 
 
-"""
-from kard.organizations.placements import (
-    PlacementAttributes,
-    PlacementFormatUnion_Placement,
-)
-
-PlacementFormatUnion_Placement(
-    id="01961e5a-b74c-7d42-8456-d3a1f2c90e71",
-    attributes=PlacementAttributes(
-        name="Homepage Banner",
-        organization_id="org-123",
-        available_slots=5,
-    ),
-)
-"""
 PlacementFormatUnion = typing_extensions.Annotated[
     typing.Union[
         PlacementFormatUnion_Placement,

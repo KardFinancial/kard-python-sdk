@@ -8,24 +8,6 @@ from .transactions_response_data import TransactionsResponseData
 
 
 class TransactionsResponse(UniversalBaseModel):
-    """
-    Examples
-    --------
-    from kard.commons import Job
-    from kard.transactions import TransactionsResponse, TransactionsResponseData
-
-    TransactionsResponse(
-        data=TransactionsResponseData(
-            type="job",
-            id="c94a93a7-beb9-4e58-960c-2c812f849398",
-            attributes=Job(
-                status="queued",
-                message="Incoming Transactions event successfully queued for processing",
-            ),
-        ),
-    )
-    """
-
     data: TransactionsResponseData
 
     if IS_PYDANTIC_V2:

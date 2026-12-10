@@ -8,12 +8,14 @@ import pydantic
 from ....commons.types.mongo_id import MongoId
 from ....core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .eligibility_offer_relationship import EligibilityOfferRelationship
+from .offer_links import OfferLinks
 from .standard_offer_fields import StandardOfferFields
 
 
 class OfferDataUnion_StandardOffer(UniversalBaseModel):
     type: typing.Literal["standardOffer"] = "standardOffer"
     relationships: typing.Optional[EligibilityOfferRelationship] = None
+    links: typing.Optional[OfferLinks] = None
     id: MongoId
     attributes: StandardOfferFields
 

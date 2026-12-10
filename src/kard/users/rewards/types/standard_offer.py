@@ -5,11 +5,16 @@ import typing
 import pydantic
 from ....core.pydantic_utilities import IS_PYDANTIC_V2
 from .eligibility_offer_relationship import EligibilityOfferRelationship
+from .offer_links import OfferLinks
 from .standard_offer_core import StandardOfferCore
 
 
 class StandardOffer(StandardOfferCore):
     relationships: typing.Optional[EligibilityOfferRelationship] = None
+    links: typing.Optional[OfferLinks] = pydantic.Field(default=None)
+    """
+    Links for the offer. Returned only when the request sets `includeWebViewLinks=true` on Get Offers By User, Get Placement Content, or Get Locations By User.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

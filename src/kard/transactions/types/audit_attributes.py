@@ -14,7 +14,7 @@ class AuditAttributes(UniversalBaseModel):
         FieldMetadata(alias="auditCode"),
         pydantic.Field(
             alias="auditCode",
-            description="Audit Code - Enum. Please submit the code that is most relevant to your audit request.\n            <ul>\n              <li>`3005` : Customer is claiming cashback is incorrect - INCORRECT CASHBACK CLAIM</li>\n              <li>`3006` : Transaction is missing the cashback award - MISSING CASHBACK AWARD</li>\n              <li>`8001` : Other - check audit description</li>\n            </ul>",
+            description="Audit Code - Enum. Please submit the code that is most relevant to your audit request.\n\n            <ul>\n              <li>`3005` : Customer is claiming cashback is incorrect - INCORRECT CASHBACK CLAIM</li>\n              <li>`3006` : Transaction is missing the cashback award - MISSING CASHBACK AWARD</li>\n              <li>`8001` : Other - check audit description</li>\n            </ul>",
         ),
     ]
     merchant_name: typing_extensions.Annotated[

@@ -15,7 +15,7 @@ class PhoneNumber(UniversalBaseModel):
 
     type: typing.Optional[PhoneNumberType] = pydantic.Field(default=None)
     """
-    Kind of phone number. Inferred when omitted.
+    Kind of phone number. Inferred when omitted, as described on `phoneNumbers`.
     """
 
     if IS_PYDANTIC_V2:

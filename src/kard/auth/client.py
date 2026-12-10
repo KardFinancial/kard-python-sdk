@@ -31,7 +31,7 @@ class AuthClient:
         *,
         client_id: str,
         client_secret: str,
-        x_kard_target_issuer: typing.Optional[str] = None,
+        kard_target_issuer: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> TokenResponse:
         """
@@ -41,7 +41,7 @@ class AuthClient:
 
         client_secret : str
 
-        x_kard_target_issuer : typing.Optional[str]
+        kard_target_issuer : typing.Optional[str]
             (Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.
 
         request_options : typing.Optional[RequestOptions]
@@ -50,6 +50,7 @@ class AuthClient:
         Returns
         -------
         TokenResponse
+
 
         Examples
         --------
@@ -67,7 +68,7 @@ class AuthClient:
         _response = self._raw_client.get_token(
             client_id=client_id,
             client_secret=client_secret,
-            x_kard_target_issuer=x_kard_target_issuer,
+            kard_target_issuer=kard_target_issuer,
             request_options=request_options,
         )
         return _response.data
@@ -93,7 +94,7 @@ class AsyncAuthClient:
         *,
         client_id: str,
         client_secret: str,
-        x_kard_target_issuer: typing.Optional[str] = None,
+        kard_target_issuer: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> TokenResponse:
         """
@@ -103,7 +104,7 @@ class AsyncAuthClient:
 
         client_secret : str
 
-        x_kard_target_issuer : typing.Optional[str]
+        kard_target_issuer : typing.Optional[str]
             (Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.
 
         request_options : typing.Optional[RequestOptions]
@@ -112,6 +113,7 @@ class AsyncAuthClient:
         Returns
         -------
         TokenResponse
+
 
         Examples
         --------
@@ -137,7 +139,7 @@ class AsyncAuthClient:
         _response = await self._raw_client.get_token(
             client_id=client_id,
             client_secret=client_secret,
-            x_kard_target_issuer=x_kard_target_issuer,
+            kard_target_issuer=kard_target_issuer,
             request_options=request_options,
         )
         return _response.data

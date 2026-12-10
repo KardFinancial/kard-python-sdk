@@ -9,16 +9,6 @@ from ...core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 class PingResponseObject(UniversalBaseModel):
     """
     Response indicating the status of the ping.
-
-    Examples
-    --------
-    from kard.ping import PingResponseObject
-
-    PingResponseObject(
-        message="Ping successful",
-        status="OK",
-        timestamp="02/Oct/2025:17:52:43 +0000",
-    )
     """
 
     message: str = pydantic.Field()

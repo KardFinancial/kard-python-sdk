@@ -10,20 +10,16 @@ if typing.TYPE_CHECKING:
     from .child_organization_list_response import ChildOrganizationListResponse
     from .child_organization_response import ChildOrganizationResponse
     from .create_child_attributes import CreateChildAttributes
-    from .create_child_request_body import CreateChildRequestBody
     from .create_child_request_data import CreateChildRequestData
     from .update_child_attributes import UpdateChildAttributes
-    from .update_child_request_body import UpdateChildRequestBody
     from .update_child_request_data import UpdateChildRequestData
 _dynamic_imports: typing.Dict[str, str] = {
     "ChildOrganizationAttributes": ".child_organization_attributes",
     "ChildOrganizationListResponse": ".child_organization_list_response",
     "ChildOrganizationResponse": ".child_organization_response",
     "CreateChildAttributes": ".create_child_attributes",
-    "CreateChildRequestBody": ".create_child_request_body",
     "CreateChildRequestData": ".create_child_request_data",
     "UpdateChildAttributes": ".update_child_attributes",
-    "UpdateChildRequestBody": ".update_child_request_body",
     "UpdateChildRequestData": ".update_child_request_data",
 }
 
@@ -54,9 +50,7 @@ __all__ = [
     "ChildOrganizationListResponse",
     "ChildOrganizationResponse",
     "CreateChildAttributes",
-    "CreateChildRequestBody",
     "CreateChildRequestData",
     "UpdateChildAttributes",
-    "UpdateChildRequestBody",
     "UpdateChildRequestData",
 ]

@@ -8,37 +8,6 @@ from .file_upload_url_data import FileUploadUrlData
 
 
 class CreateFileUploadUrlResponse(UniversalBaseModel):
-    """
-    Examples
-    --------
-    from kard.transactions import (
-        CreateFileUploadUrlResponse,
-        FileUploadUrlAttributes,
-        FileUploadUrlData,
-    )
-
-    CreateFileUploadUrlResponse(
-        data=[
-            FileUploadUrlData(
-                type="incomingTransactionsFile",
-                id="2NxKz7TYmqVH8UrjGP1xK3hF2gs",
-                attributes=FileUploadUrlAttributes(
-                    url="https://s3.amazonaws.com/bucket/key1?X-Amz-Algorithm=...",
-                    expires_in=900,
-                ),
-            ),
-            FileUploadUrlData(
-                type="incomingTransactionsFile",
-                id="3PqLa8UZnrWI9VskHQ2yL4iG3ht",
-                attributes=FileUploadUrlAttributes(
-                    url="https://s3.amazonaws.com/bucket/key2?X-Amz-Algorithm=...",
-                    expires_in=900,
-                ),
-            ),
-        ],
-    )
-    """
-
     data: typing.List[FileUploadUrlData] = pydantic.Field()
     """
     List of created file upload sessions.

@@ -6,82 +6,10 @@ import pydantic
 from ...commons.types.error_object import ErrorObject
 from ...core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .notification_data_union import NotificationDataUnion
-from .notification_metadata import NotificationMetadata
 
 
 class NotificationPayload(UniversalBaseModel):
-    """
-    Examples
-    --------
-    import datetime
-
-    from kard.commons import CommissionValue, RelationshipData, RelationshipSingle
-    from kard.notifications import (
-        EarnedRewardRelationships,
-        EarnedRewardSettledAttributes,
-        NotificationDataUnion_EarnedRewardSettled,
-        NotificationPayload,
-        UserReward,
-    )
-    from kard.transactions import MerchantAsset
-
-    NotificationPayload(
-        data=NotificationDataUnion_EarnedRewardSettled(
-            id="d80a6f28-1b24-4d65-9e42-e1cf3379bc98",
-            attributes=EarnedRewardSettledAttributes(
-                message="You have earned a 72 cent reward on your transaction at McDonald's",
-                name="McDonald's",
-                commission_earned=CommissionValue(
-                    type="cents",
-                    value=72,
-                ),
-                attribution_url="www.attribution.com/token",
-                survey_url="www.survey.com",
-                card_product_id="card_product_123",
-                transaction_timestamp=datetime.datetime.fromisoformat(
-                    "2024-10-01 14:32:10+00:00",
-                ),
-                transaction_id="019df940-babd-7cd3-acfc-a96de16643e9",
-                transaction_amount_in_cents=3000,
-                category_name="Food & Dining",
-                user_reward=UserReward(
-                    type="PERCENT",
-                    value=5.7,
-                ),
-                assets=[
-                    MerchantAsset(
-                        type="IMG_VIEW",
-                        url="https://cdn.getkard.com/merchants/mcdonalds.png",
-                    )
-                ],
-                purchase_channel=["ONLINE", "INSTORE"],
-            ),
-            relationships=EarnedRewardRelationships(
-                user=RelationshipSingle(
-                    data=RelationshipData(
-                        type="user",
-                        id="1234567890",
-                    ),
-                ),
-                transaction=RelationshipSingle(
-                    data=RelationshipData(
-                        type="transaction",
-                        id="0987654321",
-                    ),
-                ),
-                offer=RelationshipSingle(
-                    data=RelationshipData(
-                        type="offer",
-                        id="12309123879",
-                    ),
-                ),
-            ),
-        ),
-    )
-    """
-
     data: NotificationDataUnion
-    meta: typing.Optional[NotificationMetadata] = None
     errors: typing.Optional[typing.List[ErrorObject]] = None
 
     if IS_PYDANTIC_V2:

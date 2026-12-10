@@ -9,33 +9,6 @@ from .boost_offer_response_data import BoostOfferResponseData
 
 
 class BoostOfferResponse(UniversalBaseModel):
-    """
-    Examples
-    --------
-    import datetime
-
-    from kard.users.attributions import (
-        BoostOfferResponse,
-        BoostOfferResponseAttributes,
-        BoostOfferResponseData,
-    )
-
-    BoostOfferResponse(
-        data=BoostOfferResponseData(
-            type="offerAttribution",
-            id="c94a93a7-beb9-4e58-960c-2c812f849398",
-            attributes=BoostOfferResponseAttributes(
-                entity_id="offer-456",
-                event_code="BOOST",
-                medium="CTA",
-                event_date=datetime.datetime.fromisoformat(
-                    "2025-01-01 00:00:00+00:00",
-                ),
-            ),
-        ),
-    )
-    """
-
     data: BoostOfferResponseData
     included: typing.Optional[typing.List[BoostOfferIncluded]] = None
 

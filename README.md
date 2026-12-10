@@ -1,6 +1,6 @@
 # Kard Python Library
 
-[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2FKardFinancial%2Fkard-python-sdk)
+[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Kard%2FPython)
 [![pypi](https://img.shields.io/pypi/v/kard-financial-sdk)](https://pypi.python.org/pypi/kard-financial-sdk)
 
 The Kard Python library provides convenient access to the Kard APIs from Python.
@@ -29,7 +29,7 @@ pip install kard-financial-sdk
 
 ## Reference
 
-A full reference for this library is available [here](https://github.com/KardFinancial/kard-python-sdk/blob/HEAD/./reference.md).
+A full reference for this library is available [here](./reference.md).
 
 ## Usage
 
@@ -37,7 +37,7 @@ Instantiate and use the client with the following:
 
 ```python
 from kard import KardApi
-from kard.users import UserRequestDataUnion_User, UserRequestAttributes
+from kard.users import UserRequestDataUnion_User, UserRequestAttributes, PhoneNumber, PostalCode
 
 client = KardApi(
     client_id="<clientId>",
@@ -50,15 +50,34 @@ client.users.create(
         UserRequestDataUnion_User(
             id="1234567890",
             attributes=UserRequestAttributes(
-                zip_code="11238",
                 enrolled_rewards=[
                     "CARDLINKED"
                 ],
                 email="user@example.com",
                 hashed_email="a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                phone_number="+14155552671",
                 birth_year="1990",
                 historical_transactions_sent=True,
+                phone_numbers=[
+                    PhoneNumber(
+                        number="+14155552671",
+                        type="MOBILE",
+                    ),
+                    PhoneNumber(
+                        number="+12125550188",
+                        type="HOME",
+                    )
+                ],
+                postal_codes=[
+                    PostalCode(
+                        code="11238",
+                        type="PHYSICAL",
+                    ),
+                    PostalCode(
+                        code="10028",
+                        type="BILLING",
+                    )
+                ],
+                federated_user_id="9876543210",
             ),
         )
     ],
@@ -84,7 +103,7 @@ The SDK also exports an `async` client so that you can make non-blocking calls t
 
 ```python
 import asyncio
-from kard.users import UserRequestDataUnion_User, UserRequestAttributes
+from kard.users import UserRequestDataUnion_User, UserRequestAttributes, PhoneNumber, PostalCode
 
 from kard import AsyncKardApi
 
@@ -101,15 +120,34 @@ async def main() -> None:
             UserRequestDataUnion_User(
                 id="1234567890",
                 attributes=UserRequestAttributes(
-                    zip_code="11238",
                     enrolled_rewards=[
                         "CARDLINKED"
                     ],
                     email="user@example.com",
                     hashed_email="a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                    phone_number="+14155552671",
                     birth_year="1990",
                     historical_transactions_sent=True,
+                    phone_numbers=[
+                        PhoneNumber(
+                            number="+14155552671",
+                            type="MOBILE",
+                        ),
+                        PhoneNumber(
+                            number="+12125550188",
+                            type="HOME",
+                        )
+                    ],
+                    postal_codes=[
+                        PostalCode(
+                            code="11238",
+                            type="PHYSICAL",
+                        ),
+                        PostalCode(
+                            code="10028",
+                            type="BILLING",
+                        )
+                    ],
+                    federated_user_id="9876543210",
                 ),
             )
         ],

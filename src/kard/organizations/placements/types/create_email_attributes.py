@@ -13,20 +13,6 @@ from .placement_status import PlacementStatus
 class CreateEmailAttributes(UniversalBaseModel):
     """
     Attributes for creating an email placement
-
-    Examples
-    --------
-    from kard.organizations.placements import Cadence, CreateEmailAttributes
-
-    CreateEmailAttributes(
-        name="Weekly Deals Email",
-        available_slots=10,
-        cadence=Cadence(
-            frequency="WEEKLY",
-            time_of_day="10:00",
-            day_of_week="MON",
-        ),
-    )
     """
 
     name: str = pydantic.Field()

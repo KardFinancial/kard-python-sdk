@@ -9,33 +9,6 @@ from .activate_offer_response_data import ActivateOfferResponseData
 
 
 class ActivateOfferResponse(UniversalBaseModel):
-    """
-    Examples
-    --------
-    import datetime
-
-    from kard.users.attributions import (
-        ActivateOfferResponse,
-        ActivateOfferResponseAttributes,
-        ActivateOfferResponseData,
-    )
-
-    ActivateOfferResponse(
-        data=ActivateOfferResponseData(
-            type="offerAttribution",
-            id="c94a93a7-beb9-4e58-960c-2c812f849398",
-            attributes=ActivateOfferResponseAttributes(
-                entity_id="offer-456",
-                event_code="ACTIVATE",
-                medium="CTA",
-                event_date=datetime.datetime.fromisoformat(
-                    "2025-01-01 00:00:00+00:00",
-                ),
-            ),
-        ),
-    )
-    """
-
     data: ActivateOfferResponseData
     included: typing.Optional[typing.List[ActivateOfferIncluded]] = None
 

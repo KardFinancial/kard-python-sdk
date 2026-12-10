@@ -8,27 +8,6 @@ from .create_audit_response_data_union import CreateAuditResponseDataUnion
 
 
 class CreateAuditResponseBody(UniversalBaseModel):
-    """
-    Examples
-    --------
-    from kard.transactions import (
-        AuditResponseAttributes,
-        CreateAuditResponseBody,
-        CreateAuditResponseDataUnion_Audit,
-    )
-
-    CreateAuditResponseBody(
-        data=[
-            CreateAuditResponseDataUnion_Audit(
-                id="d80a6f28-1b24-4d65-9e42-e1cf3379bc98",
-                attributes=AuditResponseAttributes(
-                    transaction_id="issuerTransaction123",
-                ),
-            )
-        ],
-    )
-    """
-
     data: typing.List[CreateAuditResponseDataUnion]
 
     if IS_PYDANTIC_V2:

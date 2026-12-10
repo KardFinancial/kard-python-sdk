@@ -3,10 +3,6 @@
 import typing
 from json.decoder import JSONDecodeError
 
-from ...commons.errors.does_not_exist_error import DoesNotExistError
-from ...commons.errors.internal_server_error import InternalServerError
-from ...commons.errors.invalid_request import InvalidRequest
-from ...commons.errors.unauthorized_error import UnauthorizedError
 from ...commons.types.category_option import CategoryOption
 from ...commons.types.error_response import ErrorResponse
 from ...commons.types.organization_id import OrganizationId
@@ -20,6 +16,11 @@ from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
+from ...errors.bad_request_error import BadRequestError
+from ...errors.internal_server_error import InternalServerError
+from ...errors.not_found_error import NotFoundError
+from ...errors.too_many_requests_error import TooManyRequestsError
+from ...errors.unauthorized_error import UnauthorizedError
 from .types.component_type import ComponentType
 from .types.location_sort_options import LocationSortOptions
 from .types.locations_response_object import LocationsResponseObject
@@ -42,12 +43,16 @@ class RawRewardsClient:
         page_after: typing.Optional[str] = None,
         page_before: typing.Optional[str] = None,
         filter_search: typing.Optional[str] = None,
-        filter_purchase_channel: typing.Optional[typing.Sequence[PurchaseChannel]] = None,
+        filter_purchase_channel: typing.Optional[
+            typing.Union[PurchaseChannel, typing.Sequence[PurchaseChannel]]
+        ] = None,
         filter_category: typing.Optional[CategoryOption] = None,
         filter_is_targeted: typing.Optional[bool] = None,
+        filter_has_interacted: typing.Optional[bool] = None,
         sort: typing.Optional[typing.Union[OfferSortOptions, typing.Sequence[OfferSortOptions]]] = None,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
+        include_web_view_links: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[OffersResponseObject]:
         """
@@ -71,11 +76,14 @@ class RawRewardsClient:
         filter_search : typing.Optional[str]
             Case-insensitive substring search. Returns offers whose offer name or category name contains the search string.
 
-        filter_purchase_channel : typing.Optional[typing.Sequence[PurchaseChannel]]
+        filter_purchase_channel : typing.Optional[typing.Union[PurchaseChannel, typing.Sequence[PurchaseChannel]]]
 
         filter_category : typing.Optional[CategoryOption]
 
         filter_is_targeted : typing.Optional[bool]
+
+        filter_has_interacted : typing.Optional[bool]
+            When `true`, returns only offers the user has interacted with. First come offers that require an `ACTIVATE` attribution event and that the user has activated. Then come offers that require attribution with only an `IMPRESSION` event: viewing them through this endpoint logs that impression, so they need no prior event. When `false` or omitted, no interaction filter applies.
 
         sort : typing.Optional[typing.Union[OfferSortOptions, typing.Sequence[OfferSortOptions]]]
             If provided, response will be sorted by the specified fields
@@ -86,12 +94,16 @@ class RawRewardsClient:
         supported_components : typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]
             UI component types to include in the response.
 
+        include_web_view_links : typing.Optional[bool]
+            When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
         HttpResponse[OffersResponseObject]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/offers",
@@ -104,9 +116,11 @@ class RawRewardsClient:
                 "filter[purchaseChannel]": filter_purchase_channel,
                 "filter[category]": filter_category,
                 "filter[isTargeted]": filter_is_targeted,
+                "filter[hasInteracted]": filter_has_interacted,
                 "sort": sort,
                 "include": include,
                 "supportedComponents": supported_components,
+                "includeWebViewLinks": include_web_view_links,
             },
             request_options=request_options,
         )
@@ -120,30 +134,8 @@ class RawRewardsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
             if _response.status_code == 400:
-                raise InvalidRequest(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -155,6 +147,39 @@ class RawRewardsClient:
                 )
             if _response.status_code == 401:
                 raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -181,6 +206,7 @@ class RawRewardsClient:
         *,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
+        include_web_view_links: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[PlacementContentResponse]:
         """
@@ -209,12 +235,16 @@ class RawRewardsClient:
         supported_components : typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]
             UI component types to include in the response.
 
+        include_web_view_links : typing.Optional[bool]
+            When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. This covers offers in `data` for standard, email, and push placements, and offers inside each `placementBatch` slot. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
         HttpResponse[PlacementContentResponse]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/placements/{encode_path_param(placement_id)}/content",
@@ -222,6 +252,7 @@ class RawRewardsClient:
             params={
                 "include": include,
                 "supportedComponents": supported_components,
+                "includeWebViewLinks": include_web_view_links,
             },
             request_options=request_options,
         )
@@ -235,30 +266,8 @@ class RawRewardsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
             if _response.status_code == 400:
-                raise InvalidRequest(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -270,6 +279,39 @@ class RawRewardsClient:
                 )
             if _response.status_code == 401:
                 raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -307,6 +349,7 @@ class RawRewardsClient:
         sort: typing.Optional[typing.Union[LocationSortOptions, typing.Sequence[LocationSortOptions]]] = None,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
+        include_web_view_links: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[LocationsResponseObject]:
         """
@@ -358,12 +401,16 @@ class RawRewardsClient:
         supported_components : typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]
             UI component types to include in included offers.
 
+        include_web_view_links : typing.Optional[bool]
+            When `true`, each included `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Requires `include=offers`. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
         HttpResponse[LocationsResponseObject]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/locations",
@@ -383,6 +430,7 @@ class RawRewardsClient:
                 "sort": sort,
                 "include": include,
                 "supportedComponents": supported_components,
+                "includeWebViewLinks": include_web_view_links,
             },
             request_options=request_options,
         )
@@ -396,30 +444,8 @@ class RawRewardsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
             if _response.status_code == 400:
-                raise InvalidRequest(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -431,6 +457,39 @@ class RawRewardsClient:
                 )
             if _response.status_code == 401:
                 raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -463,12 +522,16 @@ class AsyncRawRewardsClient:
         page_after: typing.Optional[str] = None,
         page_before: typing.Optional[str] = None,
         filter_search: typing.Optional[str] = None,
-        filter_purchase_channel: typing.Optional[typing.Sequence[PurchaseChannel]] = None,
+        filter_purchase_channel: typing.Optional[
+            typing.Union[PurchaseChannel, typing.Sequence[PurchaseChannel]]
+        ] = None,
         filter_category: typing.Optional[CategoryOption] = None,
         filter_is_targeted: typing.Optional[bool] = None,
+        filter_has_interacted: typing.Optional[bool] = None,
         sort: typing.Optional[typing.Union[OfferSortOptions, typing.Sequence[OfferSortOptions]]] = None,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
+        include_web_view_links: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[OffersResponseObject]:
         """
@@ -492,11 +555,14 @@ class AsyncRawRewardsClient:
         filter_search : typing.Optional[str]
             Case-insensitive substring search. Returns offers whose offer name or category name contains the search string.
 
-        filter_purchase_channel : typing.Optional[typing.Sequence[PurchaseChannel]]
+        filter_purchase_channel : typing.Optional[typing.Union[PurchaseChannel, typing.Sequence[PurchaseChannel]]]
 
         filter_category : typing.Optional[CategoryOption]
 
         filter_is_targeted : typing.Optional[bool]
+
+        filter_has_interacted : typing.Optional[bool]
+            When `true`, returns only offers the user has interacted with. First come offers that require an `ACTIVATE` attribution event and that the user has activated. Then come offers that require attribution with only an `IMPRESSION` event: viewing them through this endpoint logs that impression, so they need no prior event. When `false` or omitted, no interaction filter applies.
 
         sort : typing.Optional[typing.Union[OfferSortOptions, typing.Sequence[OfferSortOptions]]]
             If provided, response will be sorted by the specified fields
@@ -507,12 +573,16 @@ class AsyncRawRewardsClient:
         supported_components : typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]
             UI component types to include in the response.
 
+        include_web_view_links : typing.Optional[bool]
+            When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
         AsyncHttpResponse[OffersResponseObject]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/offers",
@@ -525,9 +595,11 @@ class AsyncRawRewardsClient:
                 "filter[purchaseChannel]": filter_purchase_channel,
                 "filter[category]": filter_category,
                 "filter[isTargeted]": filter_is_targeted,
+                "filter[hasInteracted]": filter_has_interacted,
                 "sort": sort,
                 "include": include,
                 "supportedComponents": supported_components,
+                "includeWebViewLinks": include_web_view_links,
             },
             request_options=request_options,
         )
@@ -541,30 +613,8 @@ class AsyncRawRewardsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
             if _response.status_code == 400:
-                raise InvalidRequest(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -576,6 +626,39 @@ class AsyncRawRewardsClient:
                 )
             if _response.status_code == 401:
                 raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -602,6 +685,7 @@ class AsyncRawRewardsClient:
         *,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
+        include_web_view_links: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[PlacementContentResponse]:
         """
@@ -630,12 +714,16 @@ class AsyncRawRewardsClient:
         supported_components : typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]
             UI component types to include in the response.
 
+        include_web_view_links : typing.Optional[bool]
+            When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. This covers offers in `data` for standard, email, and push placements, and offers inside each `placementBatch` slot. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
         AsyncHttpResponse[PlacementContentResponse]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/placements/{encode_path_param(placement_id)}/content",
@@ -643,6 +731,7 @@ class AsyncRawRewardsClient:
             params={
                 "include": include,
                 "supportedComponents": supported_components,
+                "includeWebViewLinks": include_web_view_links,
             },
             request_options=request_options,
         )
@@ -656,30 +745,8 @@ class AsyncRawRewardsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
             if _response.status_code == 400:
-                raise InvalidRequest(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -691,6 +758,39 @@ class AsyncRawRewardsClient:
                 )
             if _response.status_code == 401:
                 raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -728,6 +828,7 @@ class AsyncRawRewardsClient:
         sort: typing.Optional[typing.Union[LocationSortOptions, typing.Sequence[LocationSortOptions]]] = None,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
+        include_web_view_links: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[LocationsResponseObject]:
         """
@@ -779,12 +880,16 @@ class AsyncRawRewardsClient:
         supported_components : typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]
             UI component types to include in included offers.
 
+        include_web_view_links : typing.Optional[bool]
+            When `true`, each included `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Requires `include=offers`. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
         AsyncHttpResponse[LocationsResponseObject]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/locations",
@@ -804,6 +909,7 @@ class AsyncRawRewardsClient:
                 "sort": sort,
                 "include": include,
                 "supportedComponents": supported_components,
+                "includeWebViewLinks": include_web_view_links,
             },
             request_options=request_options,
         )
@@ -817,30 +923,8 @@ class AsyncRawRewardsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
             if _response.status_code == 400:
-                raise InvalidRequest(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -852,6 +936,39 @@ class AsyncRawRewardsClient:
                 )
             if _response.status_code == 401:
                 raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,

@@ -9,8 +9,7 @@ from ..core.http_response import AsyncHttpResponse, HttpResponse
 from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
-from .errors.network_blocked_error import NetworkBlockedError
-from .types.network_blocked_error_body import NetworkBlockedErrorBody
+from ..errors.forbidden_error import ForbiddenError
 from .types.ping_response_object import PingResponseObject
 from pydantic import ValidationError
 
@@ -31,6 +30,7 @@ class RawPingClient:
         Returns
         -------
         HttpResponse[PingResponseObject]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             "v2/ping",
@@ -48,12 +48,12 @@ class RawPingClient:
                 )
                 return HttpResponse(response=_response, data=_data)
             if _response.status_code == 403:
-                raise NetworkBlockedError(
+                raise ForbiddenError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        NetworkBlockedErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=NetworkBlockedErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -86,6 +86,7 @@ class AsyncRawPingClient:
         Returns
         -------
         AsyncHttpResponse[PingResponseObject]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             "v2/ping",
@@ -103,12 +104,12 @@ class AsyncRawPingClient:
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
             if _response.status_code == 403:
-                raise NetworkBlockedError(
+                raise ForbiddenError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        NetworkBlockedErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=NetworkBlockedErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),

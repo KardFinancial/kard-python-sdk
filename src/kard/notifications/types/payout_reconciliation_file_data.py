@@ -9,7 +9,16 @@ from .payout_reconciliation_file_relationships import PayoutReconciliationFileRe
 
 
 class PayoutReconciliationFileData(UniversalBaseModel):
-    id: str
+    """
+    Sent once per payout reconciliation file uploaded with a period, after the file is stored and its metadata saved. Files uploaded without a period are listed by Get Files but produce no notification.
+    """
+
+    id: str = pydantic.Field()
+    """
+    Unique identifier for this event. Stable across retries of the same event, including a redelivered
+    storage event. A file regenerated under the same name is a new event with a new id.
+    """
+
     attributes: PayoutReconciliationFileAttributes
     relationships: PayoutReconciliationFileRelationships
 

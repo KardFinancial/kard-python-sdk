@@ -17,13 +17,11 @@ if typing.TYPE_CHECKING:
     from .core_transaction_attributes import CoreTransactionAttributes
     from .core_transaction_request import CoreTransactionRequest
     from .create_audit_multi_status_response import CreateAuditMultiStatusResponse
-    from .create_audit_request_body import CreateAuditRequestBody
     from .create_audit_request_data_union import CreateAuditRequestDataUnion, CreateAuditRequestDataUnion_Audit
     from .create_audit_response_body import CreateAuditResponseBody
     from .create_audit_response_data_union import CreateAuditResponseDataUnion, CreateAuditResponseDataUnion_Audit
     from .create_file_upload_attributes import CreateFileUploadAttributes
     from .create_file_upload_data import CreateFileUploadData
-    from .create_file_upload_request_body import CreateFileUploadRequestBody
     from .create_file_upload_url_response import CreateFileUploadUrlResponse
     from .direction_type import DirectionType
     from .earned_rewards_range import EarnedRewardsRange
@@ -33,15 +31,16 @@ if typing.TYPE_CHECKING:
     from .fraudulent_transaction_attributes import FraudulentTransactionAttributes
     from .fraudulent_transaction_data import FraudulentTransactionData
     from .fraudulent_transaction_object import FraudulentTransactionObject
-    from .fraudulent_transaction_request_body import FraudulentTransactionRequestBody
     from .fraudulent_transaction_response import FraudulentTransactionResponse
     from .get_earned_rewards_meta import GetEarnedRewardsMeta
     from .get_earned_rewards_response import GetEarnedRewardsResponse
+    from .mastercard_mid import MastercardMid
+    from .mastercard_mid_details import MastercardMidDetails
     from .merchant import Merchant
     from .merchant_asset import MerchantAsset
     from .merchant_asset_type import MerchantAssetType
     from .payment_status import PaymentStatus
-    from .processor_mid import ProcessorMid, ProcessorMid_Visa
+    from .processor_mid import ProcessorMid, ProcessorMid_Mastercard, ProcessorMid_Visa
     from .rewarded_transaction import RewardedTransaction
     from .rewarded_transaction_attributes import RewardedTransactionAttributes
     from .rewarded_transaction_relationships import RewardedTransactionRelationships
@@ -52,6 +51,7 @@ if typing.TYPE_CHECKING:
         RewardedTransactionUnion_RewardedTransaction,
     )
     from .states import States
+    from .transaction_classification import TransactionClassification
     from .transaction_included_resource import (
         TransactionIncludedResource,
         TransactionIncludedResource_Merchant,
@@ -67,7 +67,6 @@ if typing.TYPE_CHECKING:
     from .transactions_attributes import TransactionsAttributes
     from .transactions_multi_response import TransactionsMultiResponse
     from .transactions_request import TransactionsRequest
-    from .transactions_request_body import TransactionsRequestBody
     from .transactions_response import TransactionsResponse
     from .transactions_response_data import TransactionsResponseData
     from .visa_mid import VisaMid
@@ -84,7 +83,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CoreTransactionAttributes": ".core_transaction_attributes",
     "CoreTransactionRequest": ".core_transaction_request",
     "CreateAuditMultiStatusResponse": ".create_audit_multi_status_response",
-    "CreateAuditRequestBody": ".create_audit_request_body",
     "CreateAuditRequestDataUnion": ".create_audit_request_data_union",
     "CreateAuditRequestDataUnion_Audit": ".create_audit_request_data_union",
     "CreateAuditResponseBody": ".create_audit_response_body",
@@ -92,7 +90,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CreateAuditResponseDataUnion_Audit": ".create_audit_response_data_union",
     "CreateFileUploadAttributes": ".create_file_upload_attributes",
     "CreateFileUploadData": ".create_file_upload_data",
-    "CreateFileUploadRequestBody": ".create_file_upload_request_body",
     "CreateFileUploadUrlResponse": ".create_file_upload_url_response",
     "DirectionType": ".direction_type",
     "EarnedRewardsRange": ".earned_rewards_range",
@@ -102,15 +99,17 @@ _dynamic_imports: typing.Dict[str, str] = {
     "FraudulentTransactionAttributes": ".fraudulent_transaction_attributes",
     "FraudulentTransactionData": ".fraudulent_transaction_data",
     "FraudulentTransactionObject": ".fraudulent_transaction_object",
-    "FraudulentTransactionRequestBody": ".fraudulent_transaction_request_body",
     "FraudulentTransactionResponse": ".fraudulent_transaction_response",
     "GetEarnedRewardsMeta": ".get_earned_rewards_meta",
     "GetEarnedRewardsResponse": ".get_earned_rewards_response",
+    "MastercardMid": ".mastercard_mid",
+    "MastercardMidDetails": ".mastercard_mid_details",
     "Merchant": ".merchant",
     "MerchantAsset": ".merchant_asset",
     "MerchantAssetType": ".merchant_asset_type",
     "PaymentStatus": ".payment_status",
     "ProcessorMid": ".processor_mid",
+    "ProcessorMid_Mastercard": ".processor_mid",
     "ProcessorMid_Visa": ".processor_mid",
     "RewardedTransaction": ".rewarded_transaction",
     "RewardedTransactionAttributes": ".rewarded_transaction_attributes",
@@ -120,6 +119,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "RewardedTransactionUnion_ApprovedTransaction": ".rewarded_transaction_union",
     "RewardedTransactionUnion_RewardedTransaction": ".rewarded_transaction_union",
     "States": ".states",
+    "TransactionClassification": ".transaction_classification",
     "TransactionIncludedResource": ".transaction_included_resource",
     "TransactionIncludedResource_Merchant": ".transaction_included_resource",
     "TransactionIncludedResource_Offer": ".transaction_included_resource",
@@ -133,7 +133,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "TransactionsAttributes": ".transactions_attributes",
     "TransactionsMultiResponse": ".transactions_multi_response",
     "TransactionsRequest": ".transactions_request",
-    "TransactionsRequestBody": ".transactions_request_body",
     "TransactionsResponse": ".transactions_response",
     "TransactionsResponseData": ".transactions_response_data",
     "Transactions_CoreTransaction": ".transactions",
@@ -176,7 +175,6 @@ __all__ = [
     "CoreTransactionAttributes",
     "CoreTransactionRequest",
     "CreateAuditMultiStatusResponse",
-    "CreateAuditRequestBody",
     "CreateAuditRequestDataUnion",
     "CreateAuditRequestDataUnion_Audit",
     "CreateAuditResponseBody",
@@ -184,7 +182,6 @@ __all__ = [
     "CreateAuditResponseDataUnion_Audit",
     "CreateFileUploadAttributes",
     "CreateFileUploadData",
-    "CreateFileUploadRequestBody",
     "CreateFileUploadUrlResponse",
     "DirectionType",
     "EarnedRewardsRange",
@@ -194,15 +191,17 @@ __all__ = [
     "FraudulentTransactionAttributes",
     "FraudulentTransactionData",
     "FraudulentTransactionObject",
-    "FraudulentTransactionRequestBody",
     "FraudulentTransactionResponse",
     "GetEarnedRewardsMeta",
     "GetEarnedRewardsResponse",
+    "MastercardMid",
+    "MastercardMidDetails",
     "Merchant",
     "MerchantAsset",
     "MerchantAssetType",
     "PaymentStatus",
     "ProcessorMid",
+    "ProcessorMid_Mastercard",
     "ProcessorMid_Visa",
     "RewardedTransaction",
     "RewardedTransactionAttributes",
@@ -212,6 +211,7 @@ __all__ = [
     "RewardedTransactionUnion_ApprovedTransaction",
     "RewardedTransactionUnion_RewardedTransaction",
     "States",
+    "TransactionClassification",
     "TransactionIncludedResource",
     "TransactionIncludedResource_Merchant",
     "TransactionIncludedResource_Offer",
@@ -225,7 +225,6 @@ __all__ = [
     "TransactionsAttributes",
     "TransactionsMultiResponse",
     "TransactionsRequest",
-    "TransactionsRequestBody",
     "TransactionsResponse",
     "TransactionsResponseData",
     "Transactions_CoreTransaction",

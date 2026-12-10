@@ -7,6 +7,8 @@ from importlib import import_module
 
 if typing.TYPE_CHECKING:
     from .types import (
+        AttributionEventsFileAttributes,
+        AttributionEventsFileData,
         AuditUpdateAttributes,
         AuditUpdateData,
         AuditUpdateRelationships,
@@ -22,6 +24,7 @@ if typing.TYPE_CHECKING:
         EmailNotificationPlacementFileRelationships,
         FileResultData,
         NotificationDataUnion,
+        NotificationDataUnion_AttributionEventsFile,
         NotificationDataUnion_AuditUpdate,
         NotificationDataUnion_EarnedRewardApproved,
         NotificationDataUnion_EarnedRewardRejected,
@@ -30,6 +33,7 @@ if typing.TYPE_CHECKING:
         NotificationDataUnion_FileProcessingResult,
         NotificationDataUnion_PayoutReconciliationFile,
         NotificationDataUnion_PushNotificationPlacementFile,
+        NotificationDataUnion_UserTransferUpdate,
         NotificationMetadata,
         NotificationPayload,
         PayoutReconciliationFileAttributes,
@@ -40,6 +44,10 @@ if typing.TYPE_CHECKING:
         PushNotificationPlacementFileRelationships,
         RejectedTransactionRelationships,
         UserReward,
+        UserTransferUpdateAttributes,
+        UserTransferUpdateData,
+        UserTransferUpdateRelationships,
+        UserTransferUpdateStatus,
     )
     from . import subscriptions
     from .subscriptions import (
@@ -51,7 +59,6 @@ if typing.TYPE_CHECKING:
         SubscriptionAttributes,
         SubscriptionRequest,
         SubscriptionRequestAttributes,
-        SubscriptionRequestBody,
         SubscriptionRequestUnion,
         SubscriptionRequestUnion_Subscription,
         SubscriptionUnion,
@@ -59,12 +66,13 @@ if typing.TYPE_CHECKING:
         SubscriptionsResponseObject,
         UpdateSubscriptionRequest,
         UpdateSubscriptionRequestAttributes,
-        UpdateSubscriptionRequestBody,
         UpdateSubscriptionRequestUnion,
         UpdateSubscriptionRequestUnion_Subscription,
         UpdateSubscriptionsResponseObject,
     )
 _dynamic_imports: typing.Dict[str, str] = {
+    "AttributionEventsFileAttributes": ".types",
+    "AttributionEventsFileData": ".types",
     "AuditUpdateAttributes": ".types",
     "AuditUpdateData": ".types",
     "AuditUpdateRelationships": ".types",
@@ -84,6 +92,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "EmailNotificationPlacementFileRelationships": ".types",
     "FileResultData": ".types",
     "NotificationDataUnion": ".types",
+    "NotificationDataUnion_AttributionEventsFile": ".types",
     "NotificationDataUnion_AuditUpdate": ".types",
     "NotificationDataUnion_EarnedRewardApproved": ".types",
     "NotificationDataUnion_EarnedRewardRejected": ".types",
@@ -92,6 +101,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "NotificationDataUnion_FileProcessingResult": ".types",
     "NotificationDataUnion_PayoutReconciliationFile": ".types",
     "NotificationDataUnion_PushNotificationPlacementFile": ".types",
+    "NotificationDataUnion_UserTransferUpdate": ".types",
     "NotificationMetadata": ".types",
     "NotificationPayload": ".types",
     "PayoutReconciliationFileAttributes": ".types",
@@ -105,7 +115,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "SubscriptionAttributes": ".subscriptions",
     "SubscriptionRequest": ".subscriptions",
     "SubscriptionRequestAttributes": ".subscriptions",
-    "SubscriptionRequestBody": ".subscriptions",
     "SubscriptionRequestUnion": ".subscriptions",
     "SubscriptionRequestUnion_Subscription": ".subscriptions",
     "SubscriptionUnion": ".subscriptions",
@@ -113,11 +122,14 @@ _dynamic_imports: typing.Dict[str, str] = {
     "SubscriptionsResponseObject": ".subscriptions",
     "UpdateSubscriptionRequest": ".subscriptions",
     "UpdateSubscriptionRequestAttributes": ".subscriptions",
-    "UpdateSubscriptionRequestBody": ".subscriptions",
     "UpdateSubscriptionRequestUnion": ".subscriptions",
     "UpdateSubscriptionRequestUnion_Subscription": ".subscriptions",
     "UpdateSubscriptionsResponseObject": ".subscriptions",
     "UserReward": ".types",
+    "UserTransferUpdateAttributes": ".types",
+    "UserTransferUpdateData": ".types",
+    "UserTransferUpdateRelationships": ".types",
+    "UserTransferUpdateStatus": ".types",
     "subscriptions": ".subscriptions",
 }
 
@@ -144,6 +156,8 @@ def __dir__():
 
 
 __all__ = [
+    "AttributionEventsFileAttributes",
+    "AttributionEventsFileData",
     "AuditUpdateAttributes",
     "AuditUpdateData",
     "AuditUpdateRelationships",
@@ -163,6 +177,7 @@ __all__ = [
     "EmailNotificationPlacementFileRelationships",
     "FileResultData",
     "NotificationDataUnion",
+    "NotificationDataUnion_AttributionEventsFile",
     "NotificationDataUnion_AuditUpdate",
     "NotificationDataUnion_EarnedRewardApproved",
     "NotificationDataUnion_EarnedRewardRejected",
@@ -171,6 +186,7 @@ __all__ = [
     "NotificationDataUnion_FileProcessingResult",
     "NotificationDataUnion_PayoutReconciliationFile",
     "NotificationDataUnion_PushNotificationPlacementFile",
+    "NotificationDataUnion_UserTransferUpdate",
     "NotificationMetadata",
     "NotificationPayload",
     "PayoutReconciliationFileAttributes",
@@ -184,7 +200,6 @@ __all__ = [
     "SubscriptionAttributes",
     "SubscriptionRequest",
     "SubscriptionRequestAttributes",
-    "SubscriptionRequestBody",
     "SubscriptionRequestUnion",
     "SubscriptionRequestUnion_Subscription",
     "SubscriptionUnion",
@@ -192,10 +207,13 @@ __all__ = [
     "SubscriptionsResponseObject",
     "UpdateSubscriptionRequest",
     "UpdateSubscriptionRequestAttributes",
-    "UpdateSubscriptionRequestBody",
     "UpdateSubscriptionRequestUnion",
     "UpdateSubscriptionRequestUnion_Subscription",
     "UpdateSubscriptionsResponseObject",
     "UserReward",
+    "UserTransferUpdateAttributes",
+    "UserTransferUpdateData",
+    "UserTransferUpdateRelationships",
+    "UserTransferUpdateStatus",
     "subscriptions",
 ]

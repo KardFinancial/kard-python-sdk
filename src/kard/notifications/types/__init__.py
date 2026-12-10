@@ -6,6 +6,8 @@ import typing
 from importlib import import_module
 
 if typing.TYPE_CHECKING:
+    from .attribution_events_file_attributes import AttributionEventsFileAttributes
+    from .attribution_events_file_data import AttributionEventsFileData
     from .audit_update_attributes import AuditUpdateAttributes
     from .audit_update_data import AuditUpdateData
     from .audit_update_relationships import AuditUpdateRelationships
@@ -22,6 +24,7 @@ if typing.TYPE_CHECKING:
     from .file_result_data import FileResultData
     from .notification_data_union import (
         NotificationDataUnion,
+        NotificationDataUnion_AttributionEventsFile,
         NotificationDataUnion_AuditUpdate,
         NotificationDataUnion_EarnedRewardApproved,
         NotificationDataUnion_EarnedRewardRejected,
@@ -30,6 +33,7 @@ if typing.TYPE_CHECKING:
         NotificationDataUnion_FileProcessingResult,
         NotificationDataUnion_PayoutReconciliationFile,
         NotificationDataUnion_PushNotificationPlacementFile,
+        NotificationDataUnion_UserTransferUpdate,
     )
     from .notification_metadata import NotificationMetadata
     from .notification_payload import NotificationPayload
@@ -41,7 +45,13 @@ if typing.TYPE_CHECKING:
     from .push_notification_placement_file_relationships import PushNotificationPlacementFileRelationships
     from .rejected_transaction_relationships import RejectedTransactionRelationships
     from .user_reward import UserReward
+    from .user_transfer_update_attributes import UserTransferUpdateAttributes
+    from .user_transfer_update_data import UserTransferUpdateData
+    from .user_transfer_update_relationships import UserTransferUpdateRelationships
+    from .user_transfer_update_status import UserTransferUpdateStatus
 _dynamic_imports: typing.Dict[str, str] = {
+    "AttributionEventsFileAttributes": ".attribution_events_file_attributes",
+    "AttributionEventsFileData": ".attribution_events_file_data",
     "AuditUpdateAttributes": ".audit_update_attributes",
     "AuditUpdateData": ".audit_update_data",
     "AuditUpdateRelationships": ".audit_update_relationships",
@@ -57,6 +67,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "EmailNotificationPlacementFileRelationships": ".email_notification_placement_file_relationships",
     "FileResultData": ".file_result_data",
     "NotificationDataUnion": ".notification_data_union",
+    "NotificationDataUnion_AttributionEventsFile": ".notification_data_union",
     "NotificationDataUnion_AuditUpdate": ".notification_data_union",
     "NotificationDataUnion_EarnedRewardApproved": ".notification_data_union",
     "NotificationDataUnion_EarnedRewardRejected": ".notification_data_union",
@@ -65,6 +76,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "NotificationDataUnion_FileProcessingResult": ".notification_data_union",
     "NotificationDataUnion_PayoutReconciliationFile": ".notification_data_union",
     "NotificationDataUnion_PushNotificationPlacementFile": ".notification_data_union",
+    "NotificationDataUnion_UserTransferUpdate": ".notification_data_union",
     "NotificationMetadata": ".notification_metadata",
     "NotificationPayload": ".notification_payload",
     "PayoutReconciliationFileAttributes": ".payout_reconciliation_file_attributes",
@@ -75,6 +87,10 @@ _dynamic_imports: typing.Dict[str, str] = {
     "PushNotificationPlacementFileRelationships": ".push_notification_placement_file_relationships",
     "RejectedTransactionRelationships": ".rejected_transaction_relationships",
     "UserReward": ".user_reward",
+    "UserTransferUpdateAttributes": ".user_transfer_update_attributes",
+    "UserTransferUpdateData": ".user_transfer_update_data",
+    "UserTransferUpdateRelationships": ".user_transfer_update_relationships",
+    "UserTransferUpdateStatus": ".user_transfer_update_status",
 }
 
 
@@ -100,6 +116,8 @@ def __dir__():
 
 
 __all__ = [
+    "AttributionEventsFileAttributes",
+    "AttributionEventsFileData",
     "AuditUpdateAttributes",
     "AuditUpdateData",
     "AuditUpdateRelationships",
@@ -115,6 +133,7 @@ __all__ = [
     "EmailNotificationPlacementFileRelationships",
     "FileResultData",
     "NotificationDataUnion",
+    "NotificationDataUnion_AttributionEventsFile",
     "NotificationDataUnion_AuditUpdate",
     "NotificationDataUnion_EarnedRewardApproved",
     "NotificationDataUnion_EarnedRewardRejected",
@@ -123,6 +142,7 @@ __all__ = [
     "NotificationDataUnion_FileProcessingResult",
     "NotificationDataUnion_PayoutReconciliationFile",
     "NotificationDataUnion_PushNotificationPlacementFile",
+    "NotificationDataUnion_UserTransferUpdate",
     "NotificationMetadata",
     "NotificationPayload",
     "PayoutReconciliationFileAttributes",
@@ -133,4 +153,8 @@ __all__ = [
     "PushNotificationPlacementFileRelationships",
     "RejectedTransactionRelationships",
     "UserReward",
+    "UserTransferUpdateAttributes",
+    "UserTransferUpdateData",
+    "UserTransferUpdateRelationships",
+    "UserTransferUpdateStatus",
 ]

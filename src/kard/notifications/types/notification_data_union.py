@@ -8,6 +8,7 @@ import pydantic
 import typing_extensions
 from ...core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from ...files.types.file_metadata_attribute import FileMetadataAttribute
+from .attribution_events_file_attributes import AttributionEventsFileAttributes
 from .audit_update_attributes import AuditUpdateAttributes
 from .audit_update_relationships import AuditUpdateRelationships
 from .earned_reward_notification_attributes import EarnedRewardNotificationAttributes
@@ -21,6 +22,8 @@ from .payout_reconciliation_file_relationships import PayoutReconciliationFileRe
 from .push_notification_placement_file_attributes import PushNotificationPlacementFileAttributes
 from .push_notification_placement_file_relationships import PushNotificationPlacementFileRelationships
 from .rejected_transaction_relationships import RejectedTransactionRelationships
+from .user_transfer_update_attributes import UserTransferUpdateAttributes
+from .user_transfer_update_relationships import UserTransferUpdateRelationships
 
 
 class NotificationDataUnion_EarnedRewardApproved(UniversalBaseModel):
@@ -150,6 +153,37 @@ class NotificationDataUnion_PayoutReconciliationFile(UniversalBaseModel):
             extra = pydantic.Extra.allow
 
 
+class NotificationDataUnion_AttributionEventsFile(UniversalBaseModel):
+    type: typing.Literal["attributionEventsFile"] = "attributionEventsFile"
+    id: str
+    attributes: AttributionEventsFileAttributes
+
+    if IS_PYDANTIC_V2:
+        model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
+    else:
+
+        class Config:
+            frozen = True
+            smart_union = True
+            extra = pydantic.Extra.allow
+
+
+class NotificationDataUnion_UserTransferUpdate(UniversalBaseModel):
+    type: typing.Literal["userTransferUpdate"] = "userTransferUpdate"
+    id: str
+    attributes: UserTransferUpdateAttributes
+    relationships: UserTransferUpdateRelationships
+
+    if IS_PYDANTIC_V2:
+        model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
+    else:
+
+        class Config:
+            frozen = True
+            smart_union = True
+            extra = pydantic.Extra.allow
+
+
 NotificationDataUnion = typing_extensions.Annotated[
     typing.Union[
         NotificationDataUnion_EarnedRewardApproved,
@@ -160,6 +194,8 @@ NotificationDataUnion = typing_extensions.Annotated[
         NotificationDataUnion_PushNotificationPlacementFile,
         NotificationDataUnion_EmailNotificationPlacementFile,
         NotificationDataUnion_PayoutReconciliationFile,
+        NotificationDataUnion_AttributionEventsFile,
+        NotificationDataUnion_UserTransferUpdate,
     ],
     pydantic.Field(discriminator="type"),
 ]

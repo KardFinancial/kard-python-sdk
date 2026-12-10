@@ -3,11 +3,6 @@
 import typing
 from json.decoder import JSONDecodeError
 
-from ..commons.errors.conflict_error import ConflictError
-from ..commons.errors.does_not_exist_error import DoesNotExistError
-from ..commons.errors.internal_server_error import InternalServerError
-from ..commons.errors.invalid_request import InvalidRequest
-from ..commons.errors.unauthorized_error import UnauthorizedError
 from ..commons.types.error_response import ErrorResponse
 from ..commons.types.organization_id import OrganizationId
 from ..commons.types.user_id import UserId
@@ -19,8 +14,12 @@ from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..core.serialization import convert_and_respect_annotation_metadata
-from .errors.multi_status import MultiStatus
-from .types.create_users_multi_status_response import CreateUsersMultiStatusResponse
+from ..errors.bad_request_error import BadRequestError
+from ..errors.conflict_error import ConflictError
+from ..errors.internal_server_error import InternalServerError
+from ..errors.not_found_error import NotFoundError
+from ..errors.too_many_requests_error import TooManyRequestsError
+from ..errors.unauthorized_error import UnauthorizedError
 from .types.create_users_object import CreateUsersObject
 from .types.delete_user_response_object import DeleteUserResponseObject
 from .types.update_user_request_data_union import UpdateUserRequestDataUnion
@@ -61,6 +60,7 @@ class RawUsersClient:
         Returns
         -------
         HttpResponse[CreateUsersObject]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users",
@@ -69,6 +69,9 @@ class RawUsersClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=typing.Sequence[UserRequestDataUnion], direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -83,13 +86,13 @@ class RawUsersClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 207:
-                raise MultiStatus(
+            if _response.status_code == 400:
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        CreateUsersMultiStatusResponse,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=CreateUsersMultiStatusResponse,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -105,8 +108,19 @@ class RawUsersClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -127,8 +141,91 @@ class RawUsersClient:
                         ),
                     ),
                 )
-            if _response.status_code == 409:
-                raise ConflictError(
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def get(
+        self,
+        organization_id: OrganizationId,
+        user_id: UserId,
+        *,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[UserResponseObject]:
+        """
+        Call this endpoint to fetch the details on a specified user.<br/>
+        <br/>
+        <b>Required scopes:</b>&nbsp;&nbsp;`user:read`
+
+        Parameters
+        ----------
+        organization_id : OrganizationId
+
+        user_id : UserId
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[UserResponseObject]
+
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    UserResponseObject,
+                    parse_obj_as(
+                        type_=UserResponseObject,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -174,6 +271,7 @@ class RawUsersClient:
         Returns
         -------
         HttpResponse[UserResponseObject]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}",
@@ -182,6 +280,9 @@ class RawUsersClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=UpdateUserRequestDataUnion, direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -196,6 +297,17 @@ class RawUsersClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -207,8 +319,19 @@ class RawUsersClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -220,17 +343,6 @@ class RawUsersClient:
                 )
             if _response.status_code == 500:
                 raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -273,6 +385,7 @@ class RawUsersClient:
         Returns
         -------
         HttpResponse[DeleteUserResponseObject]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}",
@@ -289,19 +402,8 @@ class RawUsersClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 401:
-                raise UnauthorizedError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
             if _response.status_code == 400:
-                raise InvalidRequest(
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -311,77 +413,6 @@ class RawUsersClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            _response_json = _response.json()
-        except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
-        except ValidationError as e:
-            raise ParsingError(
-                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
-            )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
-
-    def get(
-        self,
-        organization_id: OrganizationId,
-        user_id: UserId,
-        *,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> HttpResponse[UserResponseObject]:
-        """
-        Call this endpoint to fetch the details on a specified user.<br/>
-        <br/>
-        <b>Required scopes:</b>&nbsp;&nbsp;`user:read`
-
-        Parameters
-        ----------
-        organization_id : OrganizationId
-
-        user_id : UserId
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        HttpResponse[UserResponseObject]
-        """
-        _response = self._client_wrapper.httpx_client.request(
-            f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}",
-            method="GET",
-            request_options=request_options,
-        )
-        try:
-            if 200 <= _response.status_code < 300:
-                _data = typing.cast(
-                    UserResponseObject,
-                    parse_obj_as(
-                        type_=UserResponseObject,  # type: ignore
-                        object_=_response.json(),
-                    ),
-                )
-                return HttpResponse(response=_response, data=_data)
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -393,8 +424,8 @@ class RawUsersClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 404:
+                raise NotFoundError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -404,8 +435,19 @@ class RawUsersClient:
                         ),
                     ),
                 )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -454,6 +496,7 @@ class AsyncRawUsersClient:
         Returns
         -------
         AsyncHttpResponse[CreateUsersObject]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users",
@@ -462,6 +505,9 @@ class AsyncRawUsersClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=typing.Sequence[UserRequestDataUnion], direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -476,13 +522,13 @@ class AsyncRawUsersClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 207:
-                raise MultiStatus(
+            if _response.status_code == 400:
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        CreateUsersMultiStatusResponse,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=CreateUsersMultiStatusResponse,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -498,8 +544,19 @@ class AsyncRawUsersClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 409:
+                raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -520,8 +577,91 @@ class AsyncRawUsersClient:
                         ),
                     ),
                 )
-            if _response.status_code == 409:
-                raise ConflictError(
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def get(
+        self,
+        organization_id: OrganizationId,
+        user_id: UserId,
+        *,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[UserResponseObject]:
+        """
+        Call this endpoint to fetch the details on a specified user.<br/>
+        <br/>
+        <b>Required scopes:</b>&nbsp;&nbsp;`user:read`
+
+        Parameters
+        ----------
+        organization_id : OrganizationId
+
+        user_id : UserId
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[UserResponseObject]
+
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    UserResponseObject,
+                    parse_obj_as(
+                        type_=UserResponseObject,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 401:
+                raise UnauthorizedError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -567,6 +707,7 @@ class AsyncRawUsersClient:
         Returns
         -------
         AsyncHttpResponse[UserResponseObject]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}",
@@ -575,6 +716,9 @@ class AsyncRawUsersClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=UpdateUserRequestDataUnion, direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -589,6 +733,17 @@ class AsyncRawUsersClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -600,8 +755,19 @@ class AsyncRawUsersClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -613,17 +779,6 @@ class AsyncRawUsersClient:
                 )
             if _response.status_code == 500:
                 raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -666,6 +821,7 @@ class AsyncRawUsersClient:
         Returns
         -------
         AsyncHttpResponse[DeleteUserResponseObject]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}",
@@ -682,19 +838,8 @@ class AsyncRawUsersClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 401:
-                raise UnauthorizedError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
             if _response.status_code == 400:
-                raise InvalidRequest(
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -704,77 +849,6 @@ class AsyncRawUsersClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            _response_json = _response.json()
-        except JSONDecodeError:
-            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
-        except ValidationError as e:
-            raise ParsingError(
-                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
-            )
-        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
-
-    async def get(
-        self,
-        organization_id: OrganizationId,
-        user_id: UserId,
-        *,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> AsyncHttpResponse[UserResponseObject]:
-        """
-        Call this endpoint to fetch the details on a specified user.<br/>
-        <br/>
-        <b>Required scopes:</b>&nbsp;&nbsp;`user:read`
-
-        Parameters
-        ----------
-        organization_id : OrganizationId
-
-        user_id : UserId
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        AsyncHttpResponse[UserResponseObject]
-        """
-        _response = await self._client_wrapper.httpx_client.request(
-            f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}",
-            method="GET",
-            request_options=request_options,
-        )
-        try:
-            if 200 <= _response.status_code < 300:
-                _data = typing.cast(
-                    UserResponseObject,
-                    parse_obj_as(
-                        type_=UserResponseObject,  # type: ignore
-                        object_=_response.json(),
-                    ),
-                )
-                return AsyncHttpResponse(response=_response, data=_data)
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -786,8 +860,8 @@ class AsyncRawUsersClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 404:
+                raise NotFoundError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -797,8 +871,19 @@ class AsyncRawUsersClient:
                         ),
                     ),
                 )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,

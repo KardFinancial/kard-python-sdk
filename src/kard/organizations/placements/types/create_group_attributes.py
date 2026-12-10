@@ -10,24 +10,6 @@ from .create_batch_activation_slot import CreateBatchActivationSlot
 class CreateGroupAttributes(UniversalBaseModel):
     """
     Attributes for creating a group placement
-
-    Examples
-    --------
-    from kard.organizations.placements import (
-        CreateBatchActivationSlot,
-        CreateGroupAttributes,
-    )
-
-    CreateGroupAttributes(
-        name="Seasonal Collection",
-        slots=[
-            CreateBatchActivationSlot(
-                placement_id="01961e5a-f26f-7e44-ce5f-1ad7c9fb4e67",
-                alias="primary",
-                short_description="Seasonal picks",
-            )
-        ],
-    )
     """
 
     name: str = pydantic.Field()

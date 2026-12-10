@@ -5,7 +5,9 @@ from __future__ import annotations
 import typing
 
 import pydantic
+import typing_extensions
 from ...core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .mastercard_mid_details import MastercardMidDetails
 from .visa_mid_details import VisaMidDetails
 
 
@@ -23,4 +25,20 @@ class ProcessorMid_Visa(UniversalBaseModel):
             extra = pydantic.Extra.allow
 
 
-ProcessorMid = ProcessorMid_Visa
+class ProcessorMid_Mastercard(UniversalBaseModel):
+    processor: typing.Literal["MASTERCARD"] = "MASTERCARD"
+    mids: MastercardMidDetails
+
+    if IS_PYDANTIC_V2:
+        model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
+    else:
+
+        class Config:
+            frozen = True
+            smart_union = True
+            extra = pydantic.Extra.allow
+
+
+ProcessorMid = typing_extensions.Annotated[
+    typing.Union[ProcessorMid_Visa, ProcessorMid_Mastercard], pydantic.Field(discriminator="processor")
+]

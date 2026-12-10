@@ -11,6 +11,7 @@ from ...core.serialization import FieldMetadata
 from .direction_type import DirectionType
 from .merchant import Merchant
 from .processor_mid import ProcessorMid
+from .transaction_classification import TransactionClassification
 from .transaction_payment_type import TransactionPaymentType
 from .transaction_status import TransactionStatus
 
@@ -139,6 +140,11 @@ class TransactionsAttributes(UniversalBaseModel):
     direction: DirectionType = pydantic.Field()
     """
     The direction in which the funds flow - DEBIT or CREDIT
+    """
+
+    classification: typing.Optional[TransactionClassification] = pydantic.Field(default=None)
+    """
+    The classification of the card transaction. If omitted, the transaction is treated as `PURCHASE`. Transactions with any other classification are not matched to offers and do not earn rewards.
     """
 
     payment_type: typing_extensions.Annotated[

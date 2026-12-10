@@ -11,15 +11,6 @@ from ....core.serialization import FieldMetadata
 class CreateStandardAttributes(UniversalBaseModel):
     """
     Attributes for creating a standard placement
-
-    Examples
-    --------
-    from kard.organizations.placements import CreateStandardAttributes
-
-    CreateStandardAttributes(
-        name="Homepage Banner",
-        available_slots=5,
-    )
     """
 
     name: str = pydantic.Field()

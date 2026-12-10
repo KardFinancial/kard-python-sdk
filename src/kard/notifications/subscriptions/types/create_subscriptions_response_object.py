@@ -8,29 +8,6 @@ from .create_subscription_union import CreateSubscriptionUnion
 
 
 class CreateSubscriptionsResponseObject(UniversalBaseModel):
-    """
-    Examples
-    --------
-    from kard.notifications.subscriptions import (
-        CreateSubscriptionsResponseObject,
-        CreateSubscriptionUnion_Subscription,
-        SubscriptionRequestAttributes,
-    )
-
-    CreateSubscriptionsResponseObject(
-        data=[
-            CreateSubscriptionUnion_Subscription(
-                id="0193i257-014e-7dd2-9455-fb964d9c85cr",
-                attributes=SubscriptionRequestAttributes(
-                    event_name="earnedRewardApproved",
-                    webhook_url="https://webhookUrl.com/post",
-                    enabled=True,
-                ),
-            )
-        ],
-    )
-    """
-
     data: typing.List[CreateSubscriptionUnion]
 
     if IS_PYDANTIC_V2:

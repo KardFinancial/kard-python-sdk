@@ -11,10 +11,8 @@ if typing.TYPE_CHECKING:
         ChildOrganizationListResponse,
         ChildOrganizationResponse,
         CreateChildAttributes,
-        CreateChildRequestBody,
         CreateChildRequestData,
         UpdateChildAttributes,
-        UpdateChildRequestBody,
         UpdateChildRequestData,
     )
 _dynamic_imports: typing.Dict[str, str] = {
@@ -22,10 +20,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ChildOrganizationListResponse": ".types",
     "ChildOrganizationResponse": ".types",
     "CreateChildAttributes": ".types",
-    "CreateChildRequestBody": ".types",
     "CreateChildRequestData": ".types",
     "UpdateChildAttributes": ".types",
-    "UpdateChildRequestBody": ".types",
     "UpdateChildRequestData": ".types",
 }
 
@@ -56,9 +52,7 @@ __all__ = [
     "ChildOrganizationListResponse",
     "ChildOrganizationResponse",
     "CreateChildAttributes",
-    "CreateChildRequestBody",
     "CreateChildRequestData",
     "UpdateChildAttributes",
-    "UpdateChildRequestBody",
     "UpdateChildRequestData",
 ]

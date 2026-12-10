@@ -68,10 +68,16 @@ class UsersClient:
         -------
         CreateUsersObject
 
+
         Examples
         --------
         from kard import KardApi
-        from kard.users import UserRequestAttributes, UserRequestDataUnion_User
+        from kard.users import (
+            PhoneNumber,
+            PostalCode,
+            UserRequestAttributes,
+            UserRequestDataUnion_User,
+        )
 
         client = KardApi(
             client_id="YOUR_CLIENT_ID",
@@ -83,19 +89,80 @@ class UsersClient:
                 UserRequestDataUnion_User(
                     id="1234567890",
                     attributes=UserRequestAttributes(
-                        zip_code="11238",
                         enrolled_rewards=["CARDLINKED"],
                         email="user@example.com",
                         hashed_email="a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                        phone_number="+14155552671",
                         birth_year="1990",
                         historical_transactions_sent=True,
+                        phone_numbers=[
+                            PhoneNumber(
+                                number="+14155552671",
+                                type="MOBILE",
+                            ),
+                            PhoneNumber(
+                                number="+12125550188",
+                                type="HOME",
+                            ),
+                        ],
+                        postal_codes=[
+                            PostalCode(
+                                code="11238",
+                                type="PHYSICAL",
+                            ),
+                            PostalCode(
+                                code="10028",
+                                type="BILLING",
+                            ),
+                        ],
+                        federated_user_id="9876543210",
                     ),
                 )
             ],
         )
         """
         _response = self._raw_client.create(organization_id, data=data, request_options=request_options)
+        return _response.data
+
+    def get(
+        self,
+        organization_id: OrganizationId,
+        user_id: UserId,
+        *,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> UserResponseObject:
+        """
+        Call this endpoint to fetch the details on a specified user.<br/>
+        <br/>
+        <b>Required scopes:</b>&nbsp;&nbsp;`user:read`
+
+        Parameters
+        ----------
+        organization_id : OrganizationId
+
+        user_id : UserId
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        UserResponseObject
+
+
+        Examples
+        --------
+        from kard import KardApi
+
+        client = KardApi(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+        client.users.get(
+            organization_id="organization-123",
+            user_id="user-123",
+        )
+        """
+        _response = self._raw_client.get(organization_id, user_id, request_options=request_options)
         return _response.data
 
     def update(
@@ -126,10 +193,13 @@ class UsersClient:
         -------
         UserResponseObject
 
+
         Examples
         --------
         from kard import KardApi
         from kard.users import (
+            PhoneNumber,
+            PostalCode,
             UpdateUserRequestAttributes,
             UpdateUserRequestDataUnion_User,
         )
@@ -144,12 +214,31 @@ class UsersClient:
             data=UpdateUserRequestDataUnion_User(
                 id="1234567890",
                 attributes=UpdateUserRequestAttributes(
-                    zip_code="11238",
                     enrolled_rewards=["CARDLINKED"],
                     email="user@example.com",
                     hashed_email="a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                    phone_number="+14155552671",
                     birth_year="1990",
+                    phone_numbers=[
+                        PhoneNumber(
+                            number="+14155552671",
+                            type="MOBILE",
+                        ),
+                        PhoneNumber(
+                            number="+12125550188",
+                            type="HOME",
+                        ),
+                    ],
+                    postal_codes=[
+                        PostalCode(
+                            code="11238",
+                            type="PHYSICAL",
+                        ),
+                        PostalCode(
+                            code="10028",
+                            type="BILLING",
+                        ),
+                    ],
+                    federated_user_id="9876543210",
                 ),
             ),
         )
@@ -182,6 +271,7 @@ class UsersClient:
         -------
         DeleteUserResponseObject
 
+
         Examples
         --------
         from kard import KardApi
@@ -196,47 +286,6 @@ class UsersClient:
         )
         """
         _response = self._raw_client.delete(organization_id, user_id, request_options=request_options)
-        return _response.data
-
-    def get(
-        self,
-        organization_id: OrganizationId,
-        user_id: UserId,
-        *,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> UserResponseObject:
-        """
-        Call this endpoint to fetch the details on a specified user.<br/>
-        <br/>
-        <b>Required scopes:</b>&nbsp;&nbsp;`user:read`
-
-        Parameters
-        ----------
-        organization_id : OrganizationId
-
-        user_id : UserId
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        UserResponseObject
-
-        Examples
-        --------
-        from kard import KardApi
-
-        client = KardApi(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-        client.users.get(
-            organization_id="organization-123",
-            user_id="user-123",
-        )
-        """
-        _response = self._raw_client.get(organization_id, user_id, request_options=request_options)
         return _response.data
 
     @property
@@ -309,12 +358,18 @@ class AsyncUsersClient:
         -------
         CreateUsersObject
 
+
         Examples
         --------
         import asyncio
 
         from kard import AsyncKardApi
-        from kard.users import UserRequestAttributes, UserRequestDataUnion_User
+        from kard.users import (
+            PhoneNumber,
+            PostalCode,
+            UserRequestAttributes,
+            UserRequestDataUnion_User,
+        )
 
         client = AsyncKardApi(
             client_id="YOUR_CLIENT_ID",
@@ -329,13 +384,32 @@ class AsyncUsersClient:
                     UserRequestDataUnion_User(
                         id="1234567890",
                         attributes=UserRequestAttributes(
-                            zip_code="11238",
                             enrolled_rewards=["CARDLINKED"],
                             email="user@example.com",
                             hashed_email="a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                            phone_number="+14155552671",
                             birth_year="1990",
                             historical_transactions_sent=True,
+                            phone_numbers=[
+                                PhoneNumber(
+                                    number="+14155552671",
+                                    type="MOBILE",
+                                ),
+                                PhoneNumber(
+                                    number="+12125550188",
+                                    type="HOME",
+                                ),
+                            ],
+                            postal_codes=[
+                                PostalCode(
+                                    code="11238",
+                                    type="PHYSICAL",
+                                ),
+                                PostalCode(
+                                    code="10028",
+                                    type="BILLING",
+                                ),
+                            ],
+                            federated_user_id="9876543210",
                         ),
                     )
                 ],
@@ -345,6 +419,56 @@ class AsyncUsersClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.create(organization_id, data=data, request_options=request_options)
+        return _response.data
+
+    async def get(
+        self,
+        organization_id: OrganizationId,
+        user_id: UserId,
+        *,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> UserResponseObject:
+        """
+        Call this endpoint to fetch the details on a specified user.<br/>
+        <br/>
+        <b>Required scopes:</b>&nbsp;&nbsp;`user:read`
+
+        Parameters
+        ----------
+        organization_id : OrganizationId
+
+        user_id : UserId
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        UserResponseObject
+
+
+        Examples
+        --------
+        import asyncio
+
+        from kard import AsyncKardApi
+
+        client = AsyncKardApi(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+
+
+        async def main() -> None:
+            await client.users.get(
+                organization_id="organization-123",
+                user_id="user-123",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get(organization_id, user_id, request_options=request_options)
         return _response.data
 
     async def update(
@@ -375,12 +499,15 @@ class AsyncUsersClient:
         -------
         UserResponseObject
 
+
         Examples
         --------
         import asyncio
 
         from kard import AsyncKardApi
         from kard.users import (
+            PhoneNumber,
+            PostalCode,
             UpdateUserRequestAttributes,
             UpdateUserRequestDataUnion_User,
         )
@@ -398,12 +525,31 @@ class AsyncUsersClient:
                 data=UpdateUserRequestDataUnion_User(
                     id="1234567890",
                     attributes=UpdateUserRequestAttributes(
-                        zip_code="11238",
                         enrolled_rewards=["CARDLINKED"],
                         email="user@example.com",
                         hashed_email="a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                        phone_number="+14155552671",
                         birth_year="1990",
+                        phone_numbers=[
+                            PhoneNumber(
+                                number="+14155552671",
+                                type="MOBILE",
+                            ),
+                            PhoneNumber(
+                                number="+12125550188",
+                                type="HOME",
+                            ),
+                        ],
+                        postal_codes=[
+                            PostalCode(
+                                code="11238",
+                                type="PHYSICAL",
+                            ),
+                            PostalCode(
+                                code="10028",
+                                type="BILLING",
+                            ),
+                        ],
+                        federated_user_id="9876543210",
                     ),
                 ),
             )
@@ -439,6 +585,7 @@ class AsyncUsersClient:
         -------
         DeleteUserResponseObject
 
+
         Examples
         --------
         import asyncio
@@ -461,55 +608,6 @@ class AsyncUsersClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.delete(organization_id, user_id, request_options=request_options)
-        return _response.data
-
-    async def get(
-        self,
-        organization_id: OrganizationId,
-        user_id: UserId,
-        *,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> UserResponseObject:
-        """
-        Call this endpoint to fetch the details on a specified user.<br/>
-        <br/>
-        <b>Required scopes:</b>&nbsp;&nbsp;`user:read`
-
-        Parameters
-        ----------
-        organization_id : OrganizationId
-
-        user_id : UserId
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        UserResponseObject
-
-        Examples
-        --------
-        import asyncio
-
-        from kard import AsyncKardApi
-
-        client = AsyncKardApi(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-
-
-        async def main() -> None:
-            await client.users.get(
-                organization_id="organization-123",
-                user_id="user-123",
-            )
-
-
-        asyncio.run(main())
-        """
-        _response = await self._raw_client.get(organization_id, user_id, request_options=request_options)
         return _response.data
 
     @property

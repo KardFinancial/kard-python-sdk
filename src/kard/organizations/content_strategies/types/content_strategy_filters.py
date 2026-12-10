@@ -24,6 +24,11 @@ class ContentStrategyFilters(UniversalBaseModel):
         FieldMetadata(alias="categoryExclusions"),
         pydantic.Field(alias="categoryExclusions", description="Merchant categories to exclude"),
     ] = None
+    merchants: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
+    """
+    Merchant IDs to include
+    """
+
     merchant_exclusions: typing_extensions.Annotated[
         typing.Optional[typing.List[str]],
         FieldMetadata(alias="merchantExclusions"),

@@ -11,15 +11,6 @@ from ....core.serialization import FieldMetadata
 class UpdateStandardAttributes(UniversalBaseModel):
     """
     Attributes for updating a standard placement. All fields are required.
-
-    Examples
-    --------
-    from kard.organizations.placements import UpdateStandardAttributes
-
-    UpdateStandardAttributes(
-        name="Updated Banner",
-        available_slots=10,
-    )
     """
 
     name: str = pydantic.Field()

@@ -13,22 +13,6 @@ from .placement_status import PlacementStatus
 class UpdatePushNotificationAttributes(UniversalBaseModel):
     """
     Attributes for updating a push-notification placement. All fields are required.
-
-    Examples
-    --------
-    from kard.organizations.placements import (
-        Cadence,
-        UpdatePushNotificationAttributes,
-    )
-
-    UpdatePushNotificationAttributes(
-        name="Updated Alert",
-        cadence=Cadence(
-            frequency="WEEKLY",
-            time_of_day="14:00",
-            day_of_week="FRI",
-        ),
-    )
     """
 
     name: str = pydantic.Field()

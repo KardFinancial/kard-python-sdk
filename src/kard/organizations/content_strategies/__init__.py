@@ -13,11 +13,9 @@ if typing.TYPE_CHECKING:
         ContentStrategyResponse,
         ContentStrategySort,
         CreateContentStrategyAttributes,
-        CreateContentStrategyRequestBody,
         CreateContentStrategyRequestData,
         OfferFeatures,
         UpdateContentStrategyAttributes,
-        UpdateContentStrategyRequestBody,
         UpdateContentStrategyRequestData,
     )
 _dynamic_imports: typing.Dict[str, str] = {
@@ -27,11 +25,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ContentStrategyResponse": ".types",
     "ContentStrategySort": ".types",
     "CreateContentStrategyAttributes": ".types",
-    "CreateContentStrategyRequestBody": ".types",
     "CreateContentStrategyRequestData": ".types",
     "OfferFeatures": ".types",
     "UpdateContentStrategyAttributes": ".types",
-    "UpdateContentStrategyRequestBody": ".types",
     "UpdateContentStrategyRequestData": ".types",
 }
 
@@ -64,10 +60,8 @@ __all__ = [
     "ContentStrategyResponse",
     "ContentStrategySort",
     "CreateContentStrategyAttributes",
-    "CreateContentStrategyRequestBody",
     "CreateContentStrategyRequestData",
     "OfferFeatures",
     "UpdateContentStrategyAttributes",
-    "UpdateContentStrategyRequestBody",
     "UpdateContentStrategyRequestData",
 ]

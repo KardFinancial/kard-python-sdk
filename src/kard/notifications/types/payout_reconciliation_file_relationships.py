@@ -8,7 +8,11 @@ from ...core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 
 
 class PayoutReconciliationFileRelationships(UniversalBaseModel):
-    file: RelationshipSingle
+    file: RelationshipSingle = pydantic.Field()
+    """
+    The Files API record for this file. Its `id` is the `id` Get Files returns, so the notification
+    can be matched to the record and the download URL re-presigned after it expires.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

@@ -23,7 +23,10 @@ class UserRequestAttributes(UniversalBaseModel):
     zip_code: typing_extensions.Annotated[
         typing.Optional[str],
         FieldMetadata(alias="zipCode"),
-        pydantic.Field(alias="zipCode", description="Zipcode of user"),
+        pydantic.Field(
+            alias="zipCode",
+            description="Deprecated. Use `postalCodes` instead. Zipcode of user. Cannot be sent in the same request as `postalCodes`.",
+        ),
     ] = None
     email: typing.Optional[str] = pydantic.Field(default=None)
     """
@@ -38,7 +41,10 @@ class UserRequestAttributes(UniversalBaseModel):
     phone_number: typing_extensions.Annotated[
         typing.Optional[str],
         FieldMetadata(alias="phoneNumber"),
-        pydantic.Field(alias="phoneNumber", description="Phone number of user in E.164 format"),
+        pydantic.Field(
+            alias="phoneNumber",
+            description="Deprecated. Use `phoneNumbers` instead. Phone number of user in E.164 format. Cannot be sent in the same request as `phoneNumbers`.",
+        ),
     ] = None
     birth_year: typing_extensions.Annotated[
         typing.Optional[str],
@@ -58,7 +64,7 @@ class UserRequestAttributes(UniversalBaseModel):
         FieldMetadata(alias="phoneNumbers"),
         pydantic.Field(
             alias="phoneNumbers",
-            description="Phone numbers of user, up to 10. Sending the list replaces every number on file.",
+            description="Phone numbers of the user, up to 10, each in E.164 format. Replaces the deprecated `phoneNumber`, which cannot be sent in the same request.\n\n`type` is optional. When it is omitted, the first untyped number becomes `MOBILE` if the list has no `MOBILE` number, and every other untyped number becomes `OTHER`. The same number may appear under different types, but not twice under the same type.",
         ),
     ] = None
     postal_codes: typing_extensions.Annotated[
@@ -66,7 +72,15 @@ class UserRequestAttributes(UniversalBaseModel):
         FieldMetadata(alias="postalCodes"),
         pydantic.Field(
             alias="postalCodes",
-            description="Postal codes of user, up to 10. Sending the list replaces every postal code on file.",
+            description="Postal codes of the user, up to 10, each 5 digits. Replaces the deprecated `zipCode`, which cannot be sent in the same request. When a user has both, `postalCodes` takes precedence.\n\n`type` is optional. When it is omitted, the first untyped code becomes `PHYSICAL` if the list has no `PHYSICAL` code, and every other untyped code becomes `OTHER`. The same code may appear under different types, but not twice under the same type.",
+        ),
+    ] = None
+    federated_user_id: typing_extensions.Annotated[
+        typing.Optional[str],
+        FieldMetadata(alias="federatedUserId"),
+        pydantic.Field(
+            alias="federatedUserId",
+            description="The id the parent organization uses for this user, when it differs from `id` (for example, a federated parent's customer ID on a child program's user). Not unique: several users can share one value. Omit on update to leave it unchanged.",
         ),
     ] = None
 

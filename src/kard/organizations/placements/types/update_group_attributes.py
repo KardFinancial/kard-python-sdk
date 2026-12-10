@@ -10,25 +10,6 @@ from .update_batch_activation_slot import UpdateBatchActivationSlot
 class UpdateGroupAttributes(UniversalBaseModel):
     """
     Attributes for updating a group placement. All fields are required.
-
-    Examples
-    --------
-    from kard.organizations.placements import (
-        UpdateBatchActivationSlot,
-        UpdateGroupAttributes,
-    )
-
-    UpdateGroupAttributes(
-        name="Updated Collection",
-        slots=[
-            UpdateBatchActivationSlot(
-                slot_id="01961e5a-b59c-7f77-9d8c-4d0af3ce7b9a",
-                placement_id="01961e5a-f26f-7e44-ce5f-1ad7c9fb4e67",
-                alias="primary",
-                short_description="Seasonal picks",
-            )
-        ],
-    )
     """
 
     name: str = pydantic.Field()

@@ -42,12 +42,16 @@ class RewardsClient:
         page_after: typing.Optional[str] = None,
         page_before: typing.Optional[str] = None,
         filter_search: typing.Optional[str] = None,
-        filter_purchase_channel: typing.Optional[typing.Sequence[PurchaseChannel]] = None,
+        filter_purchase_channel: typing.Optional[
+            typing.Union[PurchaseChannel, typing.Sequence[PurchaseChannel]]
+        ] = None,
         filter_category: typing.Optional[CategoryOption] = None,
         filter_is_targeted: typing.Optional[bool] = None,
+        filter_has_interacted: typing.Optional[bool] = None,
         sort: typing.Optional[typing.Union[OfferSortOptions, typing.Sequence[OfferSortOptions]]] = None,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
+        include_web_view_links: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> OffersResponseObject:
         """
@@ -71,11 +75,14 @@ class RewardsClient:
         filter_search : typing.Optional[str]
             Case-insensitive substring search. Returns offers whose offer name or category name contains the search string.
 
-        filter_purchase_channel : typing.Optional[typing.Sequence[PurchaseChannel]]
+        filter_purchase_channel : typing.Optional[typing.Union[PurchaseChannel, typing.Sequence[PurchaseChannel]]]
 
         filter_category : typing.Optional[CategoryOption]
 
         filter_is_targeted : typing.Optional[bool]
+
+        filter_has_interacted : typing.Optional[bool]
+            When `true`, returns only offers the user has interacted with. First come offers that require an `ACTIVATE` attribution event and that the user has activated. Then come offers that require attribution with only an `IMPRESSION` event: viewing them through this endpoint logs that impression, so they need no prior event. When `false` or omitted, no interaction filter applies.
 
         sort : typing.Optional[typing.Union[OfferSortOptions, typing.Sequence[OfferSortOptions]]]
             If provided, response will be sorted by the specified fields
@@ -86,12 +93,16 @@ class RewardsClient:
         supported_components : typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]
             UI component types to include in the response.
 
+        include_web_view_links : typing.Optional[bool]
+            When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
         OffersResponseObject
+
 
         Examples
         --------
@@ -119,9 +130,11 @@ class RewardsClient:
             filter_purchase_channel=filter_purchase_channel,
             filter_category=filter_category,
             filter_is_targeted=filter_is_targeted,
+            filter_has_interacted=filter_has_interacted,
             sort=sort,
             include=include,
             supported_components=supported_components,
+            include_web_view_links=include_web_view_links,
             request_options=request_options,
         )
         return _response.data
@@ -134,6 +147,7 @@ class RewardsClient:
         *,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
+        include_web_view_links: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> PlacementContentResponse:
         """
@@ -162,12 +176,16 @@ class RewardsClient:
         supported_components : typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]
             UI component types to include in the response.
 
+        include_web_view_links : typing.Optional[bool]
+            When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. This covers offers in `data` for standard, email, and push placements, and offers inside each `placementBatch` slot. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
         PlacementContentResponse
+
 
         Examples
         --------
@@ -190,6 +208,7 @@ class RewardsClient:
             placement_id,
             include=include,
             supported_components=supported_components,
+            include_web_view_links=include_web_view_links,
             request_options=request_options,
         )
         return _response.data
@@ -213,6 +232,7 @@ class RewardsClient:
         sort: typing.Optional[typing.Union[LocationSortOptions, typing.Sequence[LocationSortOptions]]] = None,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
+        include_web_view_links: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> LocationsResponseObject:
         """
@@ -264,12 +284,16 @@ class RewardsClient:
         supported_components : typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]
             UI component types to include in included offers.
 
+        include_web_view_links : typing.Optional[bool]
+            When `true`, each included `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Requires `include=offers`. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
         LocationsResponseObject
+
 
         Examples
         --------
@@ -306,6 +330,7 @@ class RewardsClient:
             sort=sort,
             include=include,
             supported_components=supported_components,
+            include_web_view_links=include_web_view_links,
             request_options=request_options,
         )
         return _response.data
@@ -335,12 +360,16 @@ class AsyncRewardsClient:
         page_after: typing.Optional[str] = None,
         page_before: typing.Optional[str] = None,
         filter_search: typing.Optional[str] = None,
-        filter_purchase_channel: typing.Optional[typing.Sequence[PurchaseChannel]] = None,
+        filter_purchase_channel: typing.Optional[
+            typing.Union[PurchaseChannel, typing.Sequence[PurchaseChannel]]
+        ] = None,
         filter_category: typing.Optional[CategoryOption] = None,
         filter_is_targeted: typing.Optional[bool] = None,
+        filter_has_interacted: typing.Optional[bool] = None,
         sort: typing.Optional[typing.Union[OfferSortOptions, typing.Sequence[OfferSortOptions]]] = None,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
+        include_web_view_links: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> OffersResponseObject:
         """
@@ -364,11 +393,14 @@ class AsyncRewardsClient:
         filter_search : typing.Optional[str]
             Case-insensitive substring search. Returns offers whose offer name or category name contains the search string.
 
-        filter_purchase_channel : typing.Optional[typing.Sequence[PurchaseChannel]]
+        filter_purchase_channel : typing.Optional[typing.Union[PurchaseChannel, typing.Sequence[PurchaseChannel]]]
 
         filter_category : typing.Optional[CategoryOption]
 
         filter_is_targeted : typing.Optional[bool]
+
+        filter_has_interacted : typing.Optional[bool]
+            When `true`, returns only offers the user has interacted with. First come offers that require an `ACTIVATE` attribution event and that the user has activated. Then come offers that require attribution with only an `IMPRESSION` event: viewing them through this endpoint logs that impression, so they need no prior event. When `false` or omitted, no interaction filter applies.
 
         sort : typing.Optional[typing.Union[OfferSortOptions, typing.Sequence[OfferSortOptions]]]
             If provided, response will be sorted by the specified fields
@@ -379,12 +411,16 @@ class AsyncRewardsClient:
         supported_components : typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]
             UI component types to include in the response.
 
+        include_web_view_links : typing.Optional[bool]
+            When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
         OffersResponseObject
+
 
         Examples
         --------
@@ -420,9 +456,11 @@ class AsyncRewardsClient:
             filter_purchase_channel=filter_purchase_channel,
             filter_category=filter_category,
             filter_is_targeted=filter_is_targeted,
+            filter_has_interacted=filter_has_interacted,
             sort=sort,
             include=include,
             supported_components=supported_components,
+            include_web_view_links=include_web_view_links,
             request_options=request_options,
         )
         return _response.data
@@ -435,6 +473,7 @@ class AsyncRewardsClient:
         *,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
+        include_web_view_links: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> PlacementContentResponse:
         """
@@ -463,12 +502,16 @@ class AsyncRewardsClient:
         supported_components : typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]
             UI component types to include in the response.
 
+        include_web_view_links : typing.Optional[bool]
+            When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. This covers offers in `data` for standard, email, and push placements, and offers inside each `placementBatch` slot. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
         PlacementContentResponse
+
 
         Examples
         --------
@@ -499,6 +542,7 @@ class AsyncRewardsClient:
             placement_id,
             include=include,
             supported_components=supported_components,
+            include_web_view_links=include_web_view_links,
             request_options=request_options,
         )
         return _response.data
@@ -522,6 +566,7 @@ class AsyncRewardsClient:
         sort: typing.Optional[typing.Union[LocationSortOptions, typing.Sequence[LocationSortOptions]]] = None,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
+        include_web_view_links: typing.Optional[bool] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> LocationsResponseObject:
         """
@@ -573,12 +618,16 @@ class AsyncRewardsClient:
         supported_components : typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]
             UI component types to include in included offers.
 
+        include_web_view_links : typing.Optional[bool]
+            When `true`, each included `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Requires `include=offers`. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
         Returns
         -------
         LocationsResponseObject
+
 
         Examples
         --------
@@ -623,6 +672,7 @@ class AsyncRewardsClient:
             sort=sort,
             include=include,
             supported_components=supported_components,
+            include_web_view_links=include_web_view_links,
             request_options=request_options,
         )
         return _response.data

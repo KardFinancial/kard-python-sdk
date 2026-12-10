@@ -30,6 +30,14 @@ class ApprovedTransactionAttributes(UniversalBaseModel):
         FieldMetadata(alias="transactionTimestamp"),
         pydantic.Field(alias="transactionTimestamp", description="Timestamp of the transaction in ISO 8601 format"),
     ]
+    survey_url: typing_extensions.Annotated[
+        typing.Optional[str],
+        FieldMetadata(alias="surveyUrl"),
+        pydantic.Field(
+            alias="surveyUrl",
+            description="Post experience survey URL, if available. This will be present for rewards associated with local offers.",
+        ),
+    ] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

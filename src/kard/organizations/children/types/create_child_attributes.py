@@ -11,16 +11,6 @@ from ....core.serialization import FieldMetadata
 class CreateChildAttributes(UniversalBaseModel):
     """
     Attributes for creating a child organization. Only name is required. All other fields are optional and default to the parent organization's values.
-
-    Examples
-    --------
-    from kard.organizations.children import CreateChildAttributes
-
-    CreateChildAttributes(
-        name="Acme Child Bank",
-        external_id="ext-123",
-        bins=["123456", "789012"],
-    )
     """
 
     name: str = pydantic.Field()

@@ -13,13 +13,11 @@ if typing.TYPE_CHECKING:
     from .subscription_attributes import SubscriptionAttributes
     from .subscription_request import SubscriptionRequest
     from .subscription_request_attributes import SubscriptionRequestAttributes
-    from .subscription_request_body import SubscriptionRequestBody
     from .subscription_request_union import SubscriptionRequestUnion, SubscriptionRequestUnion_Subscription
     from .subscription_union import SubscriptionUnion, SubscriptionUnion_Subscription
     from .subscriptions_response_object import SubscriptionsResponseObject
     from .update_subscription_request import UpdateSubscriptionRequest
     from .update_subscription_request_attributes import UpdateSubscriptionRequestAttributes
-    from .update_subscription_request_body import UpdateSubscriptionRequestBody
     from .update_subscription_request_union import (
         UpdateSubscriptionRequestUnion,
         UpdateSubscriptionRequestUnion_Subscription,
@@ -34,7 +32,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "SubscriptionAttributes": ".subscription_attributes",
     "SubscriptionRequest": ".subscription_request",
     "SubscriptionRequestAttributes": ".subscription_request_attributes",
-    "SubscriptionRequestBody": ".subscription_request_body",
     "SubscriptionRequestUnion": ".subscription_request_union",
     "SubscriptionRequestUnion_Subscription": ".subscription_request_union",
     "SubscriptionUnion": ".subscription_union",
@@ -42,7 +39,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "SubscriptionsResponseObject": ".subscriptions_response_object",
     "UpdateSubscriptionRequest": ".update_subscription_request",
     "UpdateSubscriptionRequestAttributes": ".update_subscription_request_attributes",
-    "UpdateSubscriptionRequestBody": ".update_subscription_request_body",
     "UpdateSubscriptionRequestUnion": ".update_subscription_request_union",
     "UpdateSubscriptionRequestUnion_Subscription": ".update_subscription_request_union",
     "UpdateSubscriptionsResponseObject": ".update_subscriptions_response_object",
@@ -79,7 +75,6 @@ __all__ = [
     "SubscriptionAttributes",
     "SubscriptionRequest",
     "SubscriptionRequestAttributes",
-    "SubscriptionRequestBody",
     "SubscriptionRequestUnion",
     "SubscriptionRequestUnion_Subscription",
     "SubscriptionUnion",
@@ -87,7 +82,6 @@ __all__ = [
     "SubscriptionsResponseObject",
     "UpdateSubscriptionRequest",
     "UpdateSubscriptionRequestAttributes",
-    "UpdateSubscriptionRequestBody",
     "UpdateSubscriptionRequestUnion",
     "UpdateSubscriptionRequestUnion_Subscription",
     "UpdateSubscriptionsResponseObject",

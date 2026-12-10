@@ -14,24 +14,6 @@ from .content_strategy_sort import ContentStrategySort
 class CreateContentStrategyAttributes(UniversalBaseModel):
     """
     Attributes for creating a content strategy
-
-    Examples
-    --------
-    from kard.organizations.content_strategies import (
-        ContentStrategyFilters,
-        CreateContentStrategyAttributes,
-    )
-
-    CreateContentStrategyAttributes(
-        name="Featured Travel",
-        sort="HIGHEST_CASHBACK",
-        filters=ContentStrategyFilters(
-            offer_features=["INTERACTIVE"],
-        ),
-        categories=["Travel"],
-        category_exclusions=["Gas"],
-        merchant_exclusions=["merchant-abc"],
-    )
     """
 
     name: str = pydantic.Field()

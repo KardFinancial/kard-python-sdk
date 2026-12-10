@@ -34,6 +34,7 @@ if typing.TYPE_CHECKING:
     from .locations_response_object import LocationsResponseObject
     from .offer_common_fields import OfferCommonFields
     from .offer_data_union import OfferDataUnion, OfferDataUnion_StandardOffer
+    from .offer_links import OfferLinks
     from .offer_relationship import OfferRelationship
     from .offer_sort_options import OfferSortOptions
     from .offers_meta import OffersMeta
@@ -77,6 +78,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "OfferCommonFields": ".offer_common_fields",
     "OfferDataUnion": ".offer_data_union",
     "OfferDataUnion_StandardOffer": ".offer_data_union",
+    "OfferLinks": ".offer_links",
     "OfferRelationship": ".offer_relationship",
     "OfferSortOptions": ".offer_sort_options",
     "OffersMeta": ".offers_meta",
@@ -144,6 +146,7 @@ __all__ = [
     "OfferCommonFields",
     "OfferDataUnion",
     "OfferDataUnion_StandardOffer",
+    "OfferLinks",
     "OfferRelationship",
     "OfferSortOptions",
     "OffersMeta",

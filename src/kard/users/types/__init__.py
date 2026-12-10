@@ -13,7 +13,6 @@ if typing.TYPE_CHECKING:
     from .phone_number_type import PhoneNumberType
     from .postal_code import PostalCode
     from .postal_code_type import PostalCodeType
-    from .update_user_object import UpdateUserObject
     from .update_user_request_attributes import UpdateUserRequestAttributes
     from .update_user_request_data import UpdateUserRequestData
     from .update_user_request_data_union import UpdateUserRequestDataUnion, UpdateUserRequestDataUnion_User
@@ -31,7 +30,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "PhoneNumberType": ".phone_number_type",
     "PostalCode": ".postal_code",
     "PostalCodeType": ".postal_code_type",
-    "UpdateUserObject": ".update_user_object",
     "UpdateUserRequestAttributes": ".update_user_request_attributes",
     "UpdateUserRequestData": ".update_user_request_data",
     "UpdateUserRequestDataUnion": ".update_user_request_data_union",
@@ -76,7 +74,6 @@ __all__ = [
     "PhoneNumberType",
     "PostalCode",
     "PostalCodeType",
-    "UpdateUserObject",
     "UpdateUserRequestAttributes",
     "UpdateUserRequestData",
     "UpdateUserRequestDataUnion",

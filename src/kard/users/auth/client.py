@@ -48,6 +48,7 @@ class AuthClient:
         -------
         WebViewTokenResponse
 
+
         Examples
         --------
         from kard import KardApi
@@ -102,6 +103,7 @@ class AsyncAuthClient:
         Returns
         -------
         WebViewTokenResponse
+
 
         Examples
         --------

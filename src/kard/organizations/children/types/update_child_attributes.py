@@ -11,14 +11,6 @@ from ....core.serialization import FieldMetadata
 class UpdateChildAttributes(UniversalBaseModel):
     """
     Attributes for updating a child organization. All fields are optional; only provided fields are changed.
-
-    Examples
-    --------
-    from kard.organizations.children import UpdateChildAttributes
-
-    UpdateChildAttributes(
-        name="New Child Name",
-    )
     """
 
     name: typing.Optional[str] = pydantic.Field(default=None)

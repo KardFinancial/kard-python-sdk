@@ -9,16 +9,6 @@ from ....core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 class WebViewTokenResponse(UniversalBaseModel):
     """
     An OAuth token response.
-
-    Examples
-    --------
-    from kard.users.auth import WebViewTokenResponse
-
-    WebViewTokenResponse(
-        access_token="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-        expires_in=3600,
-        token_type="Bearer",
-    )
     """
 
     access_token: str

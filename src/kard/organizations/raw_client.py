@@ -3,10 +3,6 @@
 import typing
 from json.decoder import JSONDecodeError
 
-from ..commons.errors.does_not_exist_error import DoesNotExistError
-from ..commons.errors.forbidden_error import ForbiddenError
-from ..commons.errors.internal_server_error import InternalServerError
-from ..commons.errors.unauthorized_error import UnauthorizedError
 from ..commons.types.error_response import ErrorResponse
 from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
@@ -14,6 +10,11 @@ from ..core.http_response import AsyncHttpResponse, HttpResponse
 from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
+from ..errors.forbidden_error import ForbiddenError
+from ..errors.internal_server_error import InternalServerError
+from ..errors.not_found_error import NotFoundError
+from ..errors.too_many_requests_error import TooManyRequestsError
+from ..errors.unauthorized_error import UnauthorizedError
 from .types.external_organization_response import ExternalOrganizationResponse
 from pydantic import ValidationError
 
@@ -68,6 +69,17 @@ class RawOrganizationsClient:
                 raise ForbiddenError(
                     headers=dict(_response.headers),
                     body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
                         ErrorResponse,
                         parse_obj_as(
                             type_=ErrorResponse,  # type: ignore
@@ -75,8 +87,8 @@ class RawOrganizationsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -157,6 +169,17 @@ class AsyncRawOrganizationsClient:
                 raise ForbiddenError(
                     headers=dict(_response.headers),
                     body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
                         ErrorResponse,
                         parse_obj_as(
                             type_=ErrorResponse,  # type: ignore
@@ -164,8 +187,8 @@ class AsyncRawOrganizationsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 404:
-                raise DoesNotExistError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,

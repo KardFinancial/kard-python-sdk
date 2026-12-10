@@ -54,6 +54,15 @@ class RewardedTransactionAttributes(UniversalBaseModel):
     UI component data for the reward, built from the offer state persisted on the matched transaction (e.g. a progress bar for progressive and punch-card offers). Omitted when the reward carries no persisted state.
     """
 
+    survey_url: typing_extensions.Annotated[
+        typing.Optional[str],
+        FieldMetadata(alias="surveyUrl"),
+        pydantic.Field(
+            alias="surveyUrl",
+            description="Post experience survey URL, if available. This will be present for rewards associated with local offers.",
+        ),
+    ] = None
+
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
     else:

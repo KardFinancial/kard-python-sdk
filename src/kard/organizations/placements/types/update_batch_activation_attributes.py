@@ -12,26 +12,6 @@ from .update_batch_activation_slot import UpdateBatchActivationSlot
 class UpdateBatchActivationAttributes(UniversalBaseModel):
     """
     Attributes for updating a batch-activation placement. All fields are required.
-
-    Examples
-    --------
-    from kard.organizations.placements import (
-        UpdateBatchActivationAttributes,
-        UpdateBatchActivationSlot,
-    )
-
-    UpdateBatchActivationAttributes(
-        name="Updated Cohort",
-        refresh_interval="P14D",
-        slots=[
-            UpdateBatchActivationSlot(
-                slot_id="01961e5a-e15f-7d33-bd4f-09c6b8fa3d56",
-                placement_id="01961e5a-f26f-7e44-ce5f-1ad7c9fb4e67",
-                alias="primary",
-                short_description="Featured deals refreshed each week",
-            )
-        ],
-    )
     """
 
     name: str = pydantic.Field()

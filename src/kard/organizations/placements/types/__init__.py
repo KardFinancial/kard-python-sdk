@@ -29,7 +29,6 @@ if typing.TYPE_CHECKING:
         CreatePlacementDataUnion_PlacementGroup,
         CreatePlacementDataUnion_PlacementPushNotification,
     )
-    from .create_placement_request_body import CreatePlacementRequestBody
     from .create_push_notification_attributes import CreatePushNotificationAttributes
     from .create_push_notification_placement_data import CreatePushNotificationPlacementData
     from .create_standard_attributes import CreateStandardAttributes
@@ -83,7 +82,6 @@ if typing.TYPE_CHECKING:
         UpdatePlacementDataUnion_PlacementGroup,
         UpdatePlacementDataUnion_PlacementPushNotification,
     )
-    from .update_placement_request_body import UpdatePlacementRequestBody
     from .update_push_notification_attributes import UpdatePushNotificationAttributes
     from .update_push_notification_placement_data import UpdatePushNotificationPlacementData
     from .update_standard_attributes import UpdateStandardAttributes
@@ -111,7 +109,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CreatePlacementDataUnion_PlacementEmail": ".create_placement_data_union",
     "CreatePlacementDataUnion_PlacementGroup": ".create_placement_data_union",
     "CreatePlacementDataUnion_PlacementPushNotification": ".create_placement_data_union",
-    "CreatePlacementRequestBody": ".create_placement_request_body",
     "CreatePushNotificationAttributes": ".create_push_notification_attributes",
     "CreatePushNotificationPlacementData": ".create_push_notification_placement_data",
     "CreateStandardAttributes": ".create_standard_attributes",
@@ -159,7 +156,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "UpdatePlacementDataUnion_PlacementEmail": ".update_placement_data_union",
     "UpdatePlacementDataUnion_PlacementGroup": ".update_placement_data_union",
     "UpdatePlacementDataUnion_PlacementPushNotification": ".update_placement_data_union",
-    "UpdatePlacementRequestBody": ".update_placement_request_body",
     "UpdatePushNotificationAttributes": ".update_push_notification_attributes",
     "UpdatePushNotificationPlacementData": ".update_push_notification_placement_data",
     "UpdateStandardAttributes": ".update_standard_attributes",
@@ -211,7 +207,6 @@ __all__ = [
     "CreatePlacementDataUnion_PlacementEmail",
     "CreatePlacementDataUnion_PlacementGroup",
     "CreatePlacementDataUnion_PlacementPushNotification",
-    "CreatePlacementRequestBody",
     "CreatePushNotificationAttributes",
     "CreatePushNotificationPlacementData",
     "CreateStandardAttributes",
@@ -259,7 +254,6 @@ __all__ = [
     "UpdatePlacementDataUnion_PlacementEmail",
     "UpdatePlacementDataUnion_PlacementGroup",
     "UpdatePlacementDataUnion_PlacementPushNotification",
-    "UpdatePlacementRequestBody",
     "UpdatePushNotificationAttributes",
     "UpdatePushNotificationPlacementData",
     "UpdateStandardAttributes",

@@ -13,20 +13,6 @@ from .placement_status import PlacementStatus
 class UpdateEmailAttributes(UniversalBaseModel):
     """
     Attributes for updating an email placement. All fields are required.
-
-    Examples
-    --------
-    from kard.organizations.placements import Cadence, UpdateEmailAttributes
-
-    UpdateEmailAttributes(
-        name="Updated Email",
-        available_slots=8,
-        cadence=Cadence(
-            frequency="MONTHLY",
-            time_of_day="08:00",
-            day_of_month=1,
-        ),
-    )
     """
 
     name: str = pydantic.Field()

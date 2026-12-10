@@ -8,20 +8,6 @@ from .user_response_union_no_data import UserResponseUnionNoData
 
 
 class DeleteUserResponseObject(UniversalBaseModel):
-    """
-    Examples
-    --------
-    from kard.commons import EmptyObject
-    from kard.users import DeleteUserResponseObject, UserResponseUnionNoData_User
-
-    DeleteUserResponseObject(
-        data=UserResponseUnionNoData_User(
-            id="1234567890",
-            attributes=EmptyObject(),
-        ),
-    )
-    """
-
     data: UserResponseUnionNoData
 
     if IS_PYDANTIC_V2:

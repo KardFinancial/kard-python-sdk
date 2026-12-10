@@ -3,9 +3,6 @@
 import typing
 from json.decoder import JSONDecodeError
 
-from ...commons.errors.internal_server_error import InternalServerError
-from ...commons.errors.invalid_request import InvalidRequest
-from ...commons.errors.unauthorized_error import UnauthorizedError
 from ...commons.types.error_response import ErrorResponse
 from ...commons.types.organization_id import OrganizationId
 from ...commons.types.user_id import UserId
@@ -17,6 +14,10 @@ from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
 from ...core.serialization import convert_and_respect_annotation_metadata
+from ...errors.bad_request_error import BadRequestError
+from ...errors.internal_server_error import InternalServerError
+from ...errors.too_many_requests_error import TooManyRequestsError
+from ...errors.unauthorized_error import UnauthorizedError
 from ..rewards.types.component_type import ComponentType
 from .types.activate_offer_include_option import ActivateOfferIncludeOption
 from .types.activate_offer_response import ActivateOfferResponse
@@ -66,6 +67,7 @@ class RawAttributionsClient:
         Returns
         -------
         HttpResponse[CreateAttributionResponse]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/attributions",
@@ -74,6 +76,9 @@ class RawAttributionsClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=typing.Sequence[CreateAttributionRequestUnion], direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -88,6 +93,17 @@ class RawAttributionsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -99,8 +115,8 @@ class RawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -110,8 +126,8 @@ class RawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -167,6 +183,7 @@ class RawAttributionsClient:
         Returns
         -------
         HttpResponse[ActivateOfferResponse]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/offers/{encode_path_param(offer_id)}/activate",
@@ -187,6 +204,17 @@ class RawAttributionsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -198,8 +226,8 @@ class RawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -209,8 +237,8 @@ class RawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -266,6 +294,7 @@ class RawAttributionsClient:
         Returns
         -------
         HttpResponse[BoostOfferResponse]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/offers/{encode_path_param(offer_id)}/boost",
@@ -286,6 +315,17 @@ class RawAttributionsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -297,8 +337,8 @@ class RawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -308,8 +348,8 @@ class RawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -365,6 +405,7 @@ class RawAttributionsClient:
         Returns
         -------
         HttpResponse[ActivatePlacementSlotResponse]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/placements/{encode_path_param(placement_id)}/slot/{encode_path_param(slot_id)}/activate",
@@ -381,6 +422,17 @@ class RawAttributionsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -392,8 +444,8 @@ class RawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -403,8 +455,8 @@ class RawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -459,6 +511,7 @@ class AsyncRawAttributionsClient:
         Returns
         -------
         AsyncHttpResponse[CreateAttributionResponse]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/attributions",
@@ -467,6 +520,9 @@ class AsyncRawAttributionsClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=typing.Sequence[CreateAttributionRequestUnion], direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -481,6 +537,17 @@ class AsyncRawAttributionsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -492,8 +559,8 @@ class AsyncRawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -503,8 +570,8 @@ class AsyncRawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -560,6 +627,7 @@ class AsyncRawAttributionsClient:
         Returns
         -------
         AsyncHttpResponse[ActivateOfferResponse]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/offers/{encode_path_param(offer_id)}/activate",
@@ -580,6 +648,17 @@ class AsyncRawAttributionsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -591,8 +670,8 @@ class AsyncRawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -602,8 +681,8 @@ class AsyncRawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -659,6 +738,7 @@ class AsyncRawAttributionsClient:
         Returns
         -------
         AsyncHttpResponse[BoostOfferResponse]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/offers/{encode_path_param(offer_id)}/boost",
@@ -679,6 +759,17 @@ class AsyncRawAttributionsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -690,8 +781,8 @@ class AsyncRawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -701,8 +792,8 @@ class AsyncRawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -758,6 +849,7 @@ class AsyncRawAttributionsClient:
         Returns
         -------
         AsyncHttpResponse[ActivatePlacementSlotResponse]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/placements/{encode_path_param(placement_id)}/slot/{encode_path_param(slot_id)}/activate",
@@ -774,6 +866,17 @@ class AsyncRawAttributionsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 401:
                 raise UnauthorizedError(
                     headers=dict(_response.headers),
@@ -785,8 +888,8 @@ class AsyncRawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -796,8 +899,8 @@ class AsyncRawAttributionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,

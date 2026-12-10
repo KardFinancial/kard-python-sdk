@@ -51,7 +51,8 @@ class TransactionsClient:
         - `coreTransaction`: For transactions from core banking systems with limited card-level data.<br/>
 
         <b>Required scopes:</b> `transaction:write`<br/>
-        <b>Note:</b> `Maximum of 500 transactions can be created per request`.
+        <b>Note:</b> `Maximum of 500 transactions can be created per request`.<br/>
+        <b>Partial acceptance:</b> when ingestion is over capacity, the transactions that could not be queued come back as `429` items in a `207` response, and the rest of the batch is queued. Send only those again, with the same `id`, after the `Retry-After` header. If none of the batch could be queued, the whole response is a `429` that lists each transaction. See [Rate Limits](/2024-10-01/api/integration-guides/rate-limits#partially-accepted-batches).
 
         Parameters
         ----------
@@ -69,6 +70,7 @@ class TransactionsClient:
         Returns
         -------
         TransactionsResponse
+
 
         Examples
         --------
@@ -99,6 +101,7 @@ class TransactionsClient:
                         subtotal=800,
                         currency="USD",
                         direction="DEBIT",
+                        classification="PURCHASE",
                         payment_type="CARD",
                         description="ADVANCEAUTO",
                         description_2="ADVANCEAUTO",
@@ -167,6 +170,7 @@ class TransactionsClient:
         -------
         FraudulentTransactionObject
 
+
         Examples
         --------
         from kard import KardApi
@@ -223,6 +227,7 @@ class TransactionsClient:
         -------
         CreateAuditResponseBody
 
+
         Examples
         --------
         from kard import KardApi
@@ -278,6 +283,7 @@ class TransactionsClient:
         Returns
         -------
         CreateFileUploadUrlResponse
+
 
         Examples
         --------
@@ -367,6 +373,7 @@ class TransactionsClient:
         -------
         GetEarnedRewardsResponse
 
+
         Examples
         --------
         from kard import KardApi
@@ -427,7 +434,8 @@ class AsyncTransactionsClient:
         - `coreTransaction`: For transactions from core banking systems with limited card-level data.<br/>
 
         <b>Required scopes:</b> `transaction:write`<br/>
-        <b>Note:</b> `Maximum of 500 transactions can be created per request`.
+        <b>Note:</b> `Maximum of 500 transactions can be created per request`.<br/>
+        <b>Partial acceptance:</b> when ingestion is over capacity, the transactions that could not be queued come back as `429` items in a `207` response, and the rest of the batch is queued. Send only those again, with the same `id`, after the `Retry-After` header. If none of the batch could be queued, the whole response is a `429` that lists each transaction. See [Rate Limits](/2024-10-01/api/integration-guides/rate-limits#partially-accepted-batches).
 
         Parameters
         ----------
@@ -445,6 +453,7 @@ class AsyncTransactionsClient:
         Returns
         -------
         TransactionsResponse
+
 
         Examples
         --------
@@ -479,6 +488,7 @@ class AsyncTransactionsClient:
                             subtotal=800,
                             currency="USD",
                             direction="DEBIT",
+                            classification="PURCHASE",
                             payment_type="CARD",
                             description="ADVANCEAUTO",
                             description_2="ADVANCEAUTO",
@@ -550,6 +560,7 @@ class AsyncTransactionsClient:
         -------
         FraudulentTransactionObject
 
+
         Examples
         --------
         import asyncio
@@ -616,6 +627,7 @@ class AsyncTransactionsClient:
         -------
         CreateAuditResponseBody
 
+
         Examples
         --------
         import asyncio
@@ -681,6 +693,7 @@ class AsyncTransactionsClient:
         Returns
         -------
         CreateFileUploadUrlResponse
+
 
         Examples
         --------
@@ -777,6 +790,7 @@ class AsyncTransactionsClient:
         Returns
         -------
         GetEarnedRewardsResponse
+
 
         Examples
         --------

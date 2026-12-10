@@ -9,15 +9,43 @@ from ...core.serialization import FieldMetadata
 
 
 class PayoutReconciliationFileAttributes(UniversalBaseModel):
-    file_name: typing_extensions.Annotated[str, FieldMetadata(alias="fileName"), pydantic.Field(alias="fileName")]
+    file_name: typing_extensions.Annotated[
+        str,
+        FieldMetadata(alias="fileName"),
+        pydantic.Field(alias="fileName", description="Name of the reconciliation file, with extension and no path."),
+    ]
     period_start: typing_extensions.Annotated[
-        str, FieldMetadata(alias="periodStart"), pydantic.Field(alias="periodStart")
+        str,
+        FieldMetadata(alias="periodStart"),
+        pydantic.Field(
+            alias="periodStart",
+            description="RFC 3339 start of the reconciliation period the file covers, inclusive, in UTC.\nThe period is the range informed when the file was uploaded, not a fixed cadence.",
+        ),
     ]
-    period_end: typing_extensions.Annotated[str, FieldMetadata(alias="periodEnd"), pydantic.Field(alias="periodEnd")]
+    period_end: typing_extensions.Annotated[
+        str,
+        FieldMetadata(alias="periodEnd"),
+        pydantic.Field(
+            alias="periodEnd",
+            description="RFC 3339 end of the reconciliation period the file covers, inclusive, in UTC:\nthe last instant covered, with millisecond precision.",
+        ),
+    ]
     download_url: typing_extensions.Annotated[
-        str, FieldMetadata(alias="downloadUrl"), pydantic.Field(alias="downloadUrl")
+        str,
+        FieldMetadata(alias="downloadUrl"),
+        pydantic.Field(
+            alias="downloadUrl",
+            description="Presigned GET URL for the file. Use it exactly as returned; do not modify the URL, its query parameters or the method.",
+        ),
     ]
-    expires_in: typing_extensions.Annotated[int, FieldMetadata(alias="expiresIn"), pydantic.Field(alias="expiresIn")]
+    expires_in: typing_extensions.Annotated[
+        int,
+        FieldMetadata(alias="expiresIn"),
+        pydantic.Field(
+            alias="expiresIn",
+            description="Seconds until `downloadUrl` expires (1800, 30 minutes), counted from when the notification was generated.\nA retried or replayed delivery may carry a value that has already run down; recover a fresh URL through Get Files.",
+        ),
+    ]
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

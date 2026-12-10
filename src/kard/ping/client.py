@@ -36,6 +36,7 @@ class PingClient:
         -------
         PingResponseObject
 
+
         Examples
         --------
         from kard import KardApi
@@ -77,6 +78,7 @@ class AsyncPingClient:
         Returns
         -------
         PingResponseObject
+
 
         Examples
         --------

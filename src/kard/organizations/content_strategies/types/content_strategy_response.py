@@ -10,29 +10,6 @@ from .content_strategy_attributes import ContentStrategyAttributes
 class ContentStrategyResponse(UniversalBaseModel):
     """
     Content strategy resource response
-
-    Examples
-    --------
-    from kard.organizations.content_strategies import (
-        ContentStrategyAttributes,
-        ContentStrategyFilters,
-        ContentStrategyResponse,
-    )
-
-    ContentStrategyResponse(
-        id="01961e5a-b74c-7d42-8456-d3a1f2c90e71",
-        attributes=ContentStrategyAttributes(
-            name="Featured Travel",
-            organization_id="org-123",
-            sort="HIGHEST_CASHBACK",
-            filters=ContentStrategyFilters(
-                offer_features=["INTERACTIVE"],
-            ),
-            categories=["Travel"],
-            category_exclusions=["Gas"],
-            merchant_exclusions=["merchant-abc"],
-        ),
-    )
     """
 
     type: typing.Literal["contentStrategy"] = "contentStrategy"

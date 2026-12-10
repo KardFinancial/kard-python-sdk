@@ -57,6 +57,7 @@ class SubscriptionsClient:
         -------
         SubscriptionsResponseObject
 
+
         Examples
         --------
         from kard import KardApi
@@ -97,6 +98,7 @@ class SubscriptionsClient:
         Returns
         -------
         CreateSubscriptionsResponseObject
+
 
         Examples
         --------
@@ -152,6 +154,7 @@ class SubscriptionsClient:
         Returns
         -------
         UpdateSubscriptionsResponseObject
+
 
         Examples
         --------
@@ -222,6 +225,7 @@ class AsyncSubscriptionsClient:
         -------
         SubscriptionsResponseObject
 
+
         Examples
         --------
         import asyncio
@@ -270,6 +274,7 @@ class AsyncSubscriptionsClient:
         Returns
         -------
         CreateSubscriptionsResponseObject
+
 
         Examples
         --------
@@ -333,6 +338,7 @@ class AsyncSubscriptionsClient:
         Returns
         -------
         UpdateSubscriptionsResponseObject
+
 
         Examples
         --------

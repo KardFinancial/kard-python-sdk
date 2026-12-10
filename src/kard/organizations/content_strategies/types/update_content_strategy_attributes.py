@@ -14,24 +14,6 @@ from .content_strategy_sort import ContentStrategySort
 class UpdateContentStrategyAttributes(UniversalBaseModel):
     """
     Attributes for updating a content strategy. All fields are required.
-
-    Examples
-    --------
-    from kard.organizations.content_strategies import (
-        ContentStrategyFilters,
-        UpdateContentStrategyAttributes,
-    )
-
-    UpdateContentStrategyAttributes(
-        name="Updated Travel Strategy",
-        sort="EXPIRING_SOON",
-        filters=ContentStrategyFilters(
-            offer_features=["INTERACTIVE"],
-        ),
-        categories=["Travel", "Food & Beverage"],
-        category_exclusions=[],
-        merchant_exclusions=["merchant-xyz"],
-    )
     """
 
     name: str = pydantic.Field()

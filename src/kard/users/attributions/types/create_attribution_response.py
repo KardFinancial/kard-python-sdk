@@ -8,24 +8,6 @@ from ....core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 
 
 class CreateAttributionResponse(UniversalBaseModel):
-    """
-    Examples
-    --------
-    from kard.commons import Job, JobResponse
-    from kard.users.attributions import CreateAttributionResponse
-
-    CreateAttributionResponse(
-        data=JobResponse(
-            type="job",
-            id="c94a93a7-beb9-4e58-960c-2c812f849398",
-            attributes=Job(
-                status="queued",
-                message="Attribution events are queued for processing",
-            ),
-        ),
-    )
-    """
-
     data: JobResponse
 
     if IS_PYDANTIC_V2:

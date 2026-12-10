@@ -21,7 +21,6 @@ if typing.TYPE_CHECKING:
     from .boost_offer_response import BoostOfferResponse
     from .boost_offer_response_attributes import BoostOfferResponseAttributes
     from .boost_offer_response_data import BoostOfferResponseData
-    from .create_attribution_request_object import CreateAttributionRequestObject
     from .create_attribution_request_union import (
         CreateAttributionRequestUnion,
         CreateAttributionRequestUnion_NotificationAttribution,
@@ -55,7 +54,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "BoostOfferResponse": ".boost_offer_response",
     "BoostOfferResponseAttributes": ".boost_offer_response_attributes",
     "BoostOfferResponseData": ".boost_offer_response_data",
-    "CreateAttributionRequestObject": ".create_attribution_request_object",
     "CreateAttributionRequestUnion": ".create_attribution_request_union",
     "CreateAttributionRequestUnion_NotificationAttribution": ".create_attribution_request_union",
     "CreateAttributionRequestUnion_OfferAttribution": ".create_attribution_request_union",
@@ -111,7 +109,6 @@ __all__ = [
     "BoostOfferResponse",
     "BoostOfferResponseAttributes",
     "BoostOfferResponseData",
-    "CreateAttributionRequestObject",
     "CreateAttributionRequestUnion",
     "CreateAttributionRequestUnion_NotificationAttribution",
     "CreateAttributionRequestUnion_OfferAttribution",

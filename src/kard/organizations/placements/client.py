@@ -5,6 +5,8 @@ import typing
 from ...core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ...core.request_options import RequestOptions
 from ...internal_organizations.types.delete_resource_response import DeleteResourceResponse
+from ..placements_common.types.create_on_demand_placement_data import CreateOnDemandPlacementData
+from ..placements_common.types.on_demand_placement_response import OnDemandPlacementResponse
 from .raw_client import AsyncRawPlacementsClient, RawPlacementsClient
 from .types.create_placement_data_union import CreatePlacementDataUnion
 from .types.placement_format_union import PlacementFormatUnion
@@ -31,57 +33,6 @@ class PlacementsClient:
         RawPlacementsClient
         """
         return self._raw_client
-
-    def create(
-        self,
-        organization_id: str,
-        *,
-        data: CreatePlacementDataUnion,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> PlacementFormatUnion:
-        """
-        Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
-
-        Parameters
-        ----------
-        organization_id : str
-            Unique identifier of the organization
-
-        data : CreatePlacementDataUnion
-            Placement data for creation
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        PlacementFormatUnion
-            Created placement resource
-
-        Examples
-        --------
-        from kard import KardApi
-        from kard.organizations.placements import (
-            CreatePlacementDataUnion_Placement,
-            CreateStandardAttributes,
-        )
-
-        client = KardApi(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-        client.organizations.placements.create(
-            organization_id="org-123",
-            data=CreatePlacementDataUnion_Placement(
-                attributes=CreateStandardAttributes(
-                    name="Homepage Banner",
-                    available_slots=5,
-                ),
-            ),
-        )
-        """
-        _response = self._raw_client.create(organization_id, data=data, request_options=request_options)
-        return _response.data
 
     def list(
         self,
@@ -151,6 +102,57 @@ class PlacementsClient:
             page_size=page_size,
             request_options=request_options,
         )
+        return _response.data
+
+    def create(
+        self,
+        organization_id: str,
+        *,
+        data: CreatePlacementDataUnion,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> PlacementFormatUnion:
+        """
+        Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
+
+        Parameters
+        ----------
+        organization_id : str
+            Unique identifier of the organization
+
+        data : CreatePlacementDataUnion
+            Placement data for creation
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PlacementFormatUnion
+            Created placement resource
+
+        Examples
+        --------
+        from kard import KardApi
+        from kard.organizations.placements import (
+            CreatePlacementDataUnion_Placement,
+            CreateStandardAttributes,
+        )
+
+        client = KardApi(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+        client.organizations.placements.create(
+            organization_id="org-123",
+            data=CreatePlacementDataUnion_Placement(
+                attributes=CreateStandardAttributes(
+                    name="Homepage Banner",
+                    available_slots=5,
+                ),
+            ),
+        )
+        """
+        _response = self._raw_client.create(organization_id, data=data, request_options=request_options)
         return _response.data
 
     def get(
@@ -278,6 +280,7 @@ class PlacementsClient:
         -------
         DeleteResourceResponse
 
+
         Examples
         --------
         from kard import KardApi
@@ -292,6 +295,58 @@ class PlacementsClient:
         )
         """
         _response = self._raw_client.delete(organization_id, placement_id, request_options=request_options)
+        return _response.data
+
+    def create_on_demand(
+        self,
+        organization_id: str,
+        *,
+        data: CreateOnDemandPlacementData,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> OnDemandPlacementResponse:
+        """
+        Fire a one-off ad-hoc push or email notification batch for the organization without a persistent placement. Pin the audience with exactly one of `placementId` or `offerIds` (supplying both or neither is rejected). Rate limited to once per 24 hours per issuer: a request inside the window returns 429 with a `Retry-After` header indicating how many seconds to wait. On success the workflow is triggered and a 202 is returned with the recorded request id.
+
+        Parameters
+        ----------
+        organization_id : str
+            Unique identifier of the organization
+
+        data : CreateOnDemandPlacementData
+            On-demand placement fire parameters
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        OnDemandPlacementResponse
+            The ad-hoc request was accepted and the workflow was triggered
+
+        Examples
+        --------
+        from kard import KardApi
+        from kard.organizations.placements_common import (
+            CreateOnDemandPlacementAttributes,
+            CreateOnDemandPlacementData,
+        )
+
+        client = KardApi(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+        client.organizations.placements.create_on_demand(
+            organization_id="org-123",
+            data=CreateOnDemandPlacementData(
+                type="placementOnDemand",
+                attributes=CreateOnDemandPlacementAttributes(
+                    medium="push",
+                    placement_id="01961e5a-b74c-7d42-8456-d3a1f2c90e71",
+                ),
+            ),
+        )
+        """
+        _response = self._raw_client.create_on_demand(organization_id, data=data, request_options=request_options)
         return _response.data
 
 
@@ -309,65 +364,6 @@ class AsyncPlacementsClient:
         AsyncRawPlacementsClient
         """
         return self._raw_client
-
-    async def create(
-        self,
-        organization_id: str,
-        *,
-        data: CreatePlacementDataUnion,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> PlacementFormatUnion:
-        """
-        Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
-
-        Parameters
-        ----------
-        organization_id : str
-            Unique identifier of the organization
-
-        data : CreatePlacementDataUnion
-            Placement data for creation
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        PlacementFormatUnion
-            Created placement resource
-
-        Examples
-        --------
-        import asyncio
-
-        from kard import AsyncKardApi
-        from kard.organizations.placements import (
-            CreatePlacementDataUnion_Placement,
-            CreateStandardAttributes,
-        )
-
-        client = AsyncKardApi(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-
-
-        async def main() -> None:
-            await client.organizations.placements.create(
-                organization_id="org-123",
-                data=CreatePlacementDataUnion_Placement(
-                    attributes=CreateStandardAttributes(
-                        name="Homepage Banner",
-                        available_slots=5,
-                    ),
-                ),
-            )
-
-
-        asyncio.run(main())
-        """
-        _response = await self._raw_client.create(organization_id, data=data, request_options=request_options)
-        return _response.data
 
     async def list(
         self,
@@ -445,6 +441,65 @@ class AsyncPlacementsClient:
             page_size=page_size,
             request_options=request_options,
         )
+        return _response.data
+
+    async def create(
+        self,
+        organization_id: str,
+        *,
+        data: CreatePlacementDataUnion,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> PlacementFormatUnion:
+        """
+        Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
+
+        Parameters
+        ----------
+        organization_id : str
+            Unique identifier of the organization
+
+        data : CreatePlacementDataUnion
+            Placement data for creation
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        PlacementFormatUnion
+            Created placement resource
+
+        Examples
+        --------
+        import asyncio
+
+        from kard import AsyncKardApi
+        from kard.organizations.placements import (
+            CreatePlacementDataUnion_Placement,
+            CreateStandardAttributes,
+        )
+
+        client = AsyncKardApi(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+
+
+        async def main() -> None:
+            await client.organizations.placements.create(
+                organization_id="org-123",
+                data=CreatePlacementDataUnion_Placement(
+                    attributes=CreateStandardAttributes(
+                        name="Homepage Banner",
+                        available_slots=5,
+                    ),
+                ),
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create(organization_id, data=data, request_options=request_options)
         return _response.data
 
     async def get(
@@ -590,6 +645,7 @@ class AsyncPlacementsClient:
         -------
         DeleteResourceResponse
 
+
         Examples
         --------
         import asyncio
@@ -612,4 +668,64 @@ class AsyncPlacementsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.delete(organization_id, placement_id, request_options=request_options)
+        return _response.data
+
+    async def create_on_demand(
+        self,
+        organization_id: str,
+        *,
+        data: CreateOnDemandPlacementData,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> OnDemandPlacementResponse:
+        """
+        Fire a one-off ad-hoc push or email notification batch for the organization without a persistent placement. Pin the audience with exactly one of `placementId` or `offerIds` (supplying both or neither is rejected). Rate limited to once per 24 hours per issuer: a request inside the window returns 429 with a `Retry-After` header indicating how many seconds to wait. On success the workflow is triggered and a 202 is returned with the recorded request id.
+
+        Parameters
+        ----------
+        organization_id : str
+            Unique identifier of the organization
+
+        data : CreateOnDemandPlacementData
+            On-demand placement fire parameters
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        OnDemandPlacementResponse
+            The ad-hoc request was accepted and the workflow was triggered
+
+        Examples
+        --------
+        import asyncio
+
+        from kard import AsyncKardApi
+        from kard.organizations.placements_common import (
+            CreateOnDemandPlacementAttributes,
+            CreateOnDemandPlacementData,
+        )
+
+        client = AsyncKardApi(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+
+
+        async def main() -> None:
+            await client.organizations.placements.create_on_demand(
+                organization_id="org-123",
+                data=CreateOnDemandPlacementData(
+                    type="placementOnDemand",
+                    attributes=CreateOnDemandPlacementAttributes(
+                        medium="push",
+                        placement_id="01961e5a-b74c-7d42-8456-d3a1f2c90e71",
+                    ),
+                ),
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_on_demand(organization_id, data=data, request_options=request_options)
         return _response.data

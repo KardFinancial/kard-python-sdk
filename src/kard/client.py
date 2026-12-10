@@ -15,6 +15,7 @@ from .environment import KardApiEnvironment
 if typing.TYPE_CHECKING:
     from .auth.client import AsyncAuthClient, AuthClient
     from .files.client import AsyncFilesClient, FilesClient
+    from .issuers.client import AsyncIssuersClient, IssuersClient
     from .notifications.client import AsyncNotificationsClient, NotificationsClient
     from .organizations.client import AsyncOrganizationsClient, OrganizationsClient
     from .ping.client import AsyncPingClient, PingClient
@@ -175,11 +176,12 @@ class KardApi:
             )
         self._auth: typing.Optional[AuthClient] = None
         self._files: typing.Optional[FilesClient] = None
-        self._notifications: typing.Optional[NotificationsClient] = None
         self._organizations: typing.Optional[OrganizationsClient] = None
         self._ping: typing.Optional[PingClient] = None
         self._transactions: typing.Optional[TransactionsClient] = None
         self._users: typing.Optional[UsersClient] = None
+        self._notifications: typing.Optional[NotificationsClient] = None
+        self._issuers: typing.Optional[IssuersClient] = None
 
     @property
     def auth(self):
@@ -196,14 +198,6 @@ class KardApi:
 
             self._files = FilesClient(client_wrapper=self._client_wrapper)
         return self._files
-
-    @property
-    def notifications(self):
-        if self._notifications is None:
-            from .notifications.client import NotificationsClient  # noqa: E402
-
-            self._notifications = NotificationsClient(client_wrapper=self._client_wrapper)
-        return self._notifications
 
     @property
     def organizations(self):
@@ -236,6 +230,22 @@ class KardApi:
 
             self._users = UsersClient(client_wrapper=self._client_wrapper)
         return self._users
+
+    @property
+    def notifications(self):
+        if self._notifications is None:
+            from .notifications.client import NotificationsClient  # noqa: E402
+
+            self._notifications = NotificationsClient(client_wrapper=self._client_wrapper)
+        return self._notifications
+
+    @property
+    def issuers(self):
+        if self._issuers is None:
+            from .issuers.client import IssuersClient  # noqa: E402
+
+            self._issuers = IssuersClient(client_wrapper=self._client_wrapper)
+        return self._issuers
 
 
 def _make_default_async_client(
@@ -406,11 +416,12 @@ class AsyncKardApi:
             )
         self._auth: typing.Optional[AsyncAuthClient] = None
         self._files: typing.Optional[AsyncFilesClient] = None
-        self._notifications: typing.Optional[AsyncNotificationsClient] = None
         self._organizations: typing.Optional[AsyncOrganizationsClient] = None
         self._ping: typing.Optional[AsyncPingClient] = None
         self._transactions: typing.Optional[AsyncTransactionsClient] = None
         self._users: typing.Optional[AsyncUsersClient] = None
+        self._notifications: typing.Optional[AsyncNotificationsClient] = None
+        self._issuers: typing.Optional[AsyncIssuersClient] = None
 
     @property
     def auth(self):
@@ -427,14 +438,6 @@ class AsyncKardApi:
 
             self._files = AsyncFilesClient(client_wrapper=self._client_wrapper)
         return self._files
-
-    @property
-    def notifications(self):
-        if self._notifications is None:
-            from .notifications.client import AsyncNotificationsClient  # noqa: E402
-
-            self._notifications = AsyncNotificationsClient(client_wrapper=self._client_wrapper)
-        return self._notifications
 
     @property
     def organizations(self):
@@ -467,6 +470,22 @@ class AsyncKardApi:
 
             self._users = AsyncUsersClient(client_wrapper=self._client_wrapper)
         return self._users
+
+    @property
+    def notifications(self):
+        if self._notifications is None:
+            from .notifications.client import AsyncNotificationsClient  # noqa: E402
+
+            self._notifications = AsyncNotificationsClient(client_wrapper=self._client_wrapper)
+        return self._notifications
+
+    @property
+    def issuers(self):
+        if self._issuers is None:
+            from .issuers.client import AsyncIssuersClient  # noqa: E402
+
+            self._issuers = AsyncIssuersClient(client_wrapper=self._client_wrapper)
+        return self._issuers
 
 
 def _get_base_url(*, base_url: typing.Optional[str] = None, environment: KardApiEnvironment) -> str:

@@ -15,7 +15,7 @@ class PostalCode(UniversalBaseModel):
 
     type: typing.Optional[PostalCodeType] = pydantic.Field(default=None)
     """
-    Kind of postal code. Inferred when omitted.
+    Kind of postal code. Inferred when omitted, as described on `postalCodes`.
     """
 
     if IS_PYDANTIC_V2:

@@ -8,28 +8,6 @@ from .fraudulent_transaction_data import FraudulentTransactionData
 
 
 class FraudulentTransactionObject(UniversalBaseModel):
-    """
-    Examples
-    --------
-    from kard.transactions import (
-        FraudulentTransactionAttributes,
-        FraudulentTransactionData,
-        FraudulentTransactionObject,
-    )
-
-    FraudulentTransactionObject(
-        data=[
-            FraudulentTransactionData(
-                type="fraudulentTransaction",
-                id="myTxnId123",
-                attributes=FraudulentTransactionAttributes(
-                    user_id="user123",
-                ),
-            )
-        ],
-    )
-    """
-
     data: typing.List[FraudulentTransactionData]
 
     if IS_PYDANTIC_V2:

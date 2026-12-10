@@ -10,7 +10,14 @@ from ...core.serialization import FieldMetadata
 
 class NotificationMetadata(UniversalBaseModel):
     issuer_id: typing_extensions.Annotated[str, FieldMetadata(alias="issuerId"), pydantic.Field(alias="issuerId")]
-    issuer_name: typing_extensions.Annotated[str, FieldMetadata(alias="issuerName"), pydantic.Field(alias="issuerName")]
+    issuer_name: typing_extensions.Annotated[
+        typing.Optional[str],
+        FieldMetadata(alias="issuerName"),
+        pydantic.Field(
+            alias="issuerName",
+            description="Issuer name, used as a fallback to pick the signing secret. Optional, the secret is looked up by `issuerId` first.",
+        ),
+    ] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

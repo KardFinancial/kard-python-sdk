@@ -165,6 +165,44 @@ class ChildrenClient:
         _response = self._raw_client.get(organization_id, child_id, request_options=request_options)
         return _response.data
 
+    def delete(
+        self, organization_id: str, child_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> DeleteResourceResponse:
+        """
+        Delete a child organization
+
+        Parameters
+        ----------
+        organization_id : str
+            Unique identifier of the parent organization
+
+        child_id : str
+            Unique identifier of the child organization
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        DeleteResourceResponse
+
+
+        Examples
+        --------
+        from kard import KardApi
+
+        client = KardApi(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+        client.organizations.children.delete(
+            organization_id="organizationId",
+            child_id="childId",
+        )
+        """
+        _response = self._raw_client.delete(organization_id, child_id, request_options=request_options)
+        return _response.data
+
     def update(
         self,
         organization_id: str,
@@ -216,43 +254,6 @@ class ChildrenClient:
         )
         """
         _response = self._raw_client.update(organization_id, child_id, data=data, request_options=request_options)
-        return _response.data
-
-    def delete(
-        self, organization_id: str, child_id: str, *, request_options: typing.Optional[RequestOptions] = None
-    ) -> DeleteResourceResponse:
-        """
-        Delete a child organization
-
-        Parameters
-        ----------
-        organization_id : str
-            Unique identifier of the parent organization
-
-        child_id : str
-            Unique identifier of the child organization
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        DeleteResourceResponse
-
-        Examples
-        --------
-        from kard import KardApi
-
-        client = KardApi(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-        client.organizations.children.delete(
-            organization_id="organizationId",
-            child_id="childId",
-        )
-        """
-        _response = self._raw_client.delete(organization_id, child_id, request_options=request_options)
         return _response.data
 
 
@@ -430,6 +431,52 @@ class AsyncChildrenClient:
         _response = await self._raw_client.get(organization_id, child_id, request_options=request_options)
         return _response.data
 
+    async def delete(
+        self, organization_id: str, child_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> DeleteResourceResponse:
+        """
+        Delete a child organization
+
+        Parameters
+        ----------
+        organization_id : str
+            Unique identifier of the parent organization
+
+        child_id : str
+            Unique identifier of the child organization
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        DeleteResourceResponse
+
+
+        Examples
+        --------
+        import asyncio
+
+        from kard import AsyncKardApi
+
+        client = AsyncKardApi(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+
+
+        async def main() -> None:
+            await client.organizations.children.delete(
+                organization_id="organizationId",
+                child_id="childId",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.delete(organization_id, child_id, request_options=request_options)
+        return _response.data
+
     async def update(
         self,
         organization_id: str,
@@ -489,49 +536,4 @@ class AsyncChildrenClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.update(organization_id, child_id, data=data, request_options=request_options)
-        return _response.data
-
-    async def delete(
-        self, organization_id: str, child_id: str, *, request_options: typing.Optional[RequestOptions] = None
-    ) -> DeleteResourceResponse:
-        """
-        Delete a child organization
-
-        Parameters
-        ----------
-        organization_id : str
-            Unique identifier of the parent organization
-
-        child_id : str
-            Unique identifier of the child organization
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        DeleteResourceResponse
-
-        Examples
-        --------
-        import asyncio
-
-        from kard import AsyncKardApi
-
-        client = AsyncKardApi(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-
-
-        async def main() -> None:
-            await client.organizations.children.delete(
-                organization_id="organizationId",
-                child_id="childId",
-            )
-
-
-        asyncio.run(main())
-        """
-        _response = await self._raw_client.delete(organization_id, child_id, request_options=request_options)
         return _response.data

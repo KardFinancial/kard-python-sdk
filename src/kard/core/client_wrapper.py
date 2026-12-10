@@ -27,12 +27,12 @@ class BaseClientWrapper:
         import platform
 
         headers: typing.Dict[str, str] = {
-            "User-Agent": "kard-financial-sdk/0.0.0-fern-placeholder",
+            "User-Agent": "kard-financial-sdk/30.5.2",
             "X-Fern-Language": "Python",
             "X-Fern-Runtime": f"python/{platform.python_version()}",
             "X-Fern-Platform": f"{platform.system().lower()}/{platform.release()}",
             "X-Fern-SDK-Name": "kard-financial-sdk",
-            "X-Fern-SDK-Version": "30.5.1",
+            "X-Fern-SDK-Version": "30.5.2",
             **(self.get_custom_headers() or {}),
         }
         token = self._get_token()

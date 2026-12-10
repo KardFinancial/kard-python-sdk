@@ -1,3 +1,7 @@
+## 30.5.2 - 2026-12-10
+* SDK regeneration
+* Unable to analyze changes with AI, incrementing PATCH version.
+
 ## 30.5.1 - 2026-10-16
 * chore: clarify day_of_month behavior for short months
 * Update the `day_of_month` field description in `Cadence` to document

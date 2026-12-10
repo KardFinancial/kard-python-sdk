@@ -3,12 +3,6 @@
 import typing
 from json.decoder import JSONDecodeError
 
-from ..commons.errors.conflict_error import ConflictError
-from ..commons.errors.does_not_exist_error import DoesNotExistError
-from ..commons.errors.forbidden_error import ForbiddenError
-from ..commons.errors.internal_server_error import InternalServerError
-from ..commons.errors.invalid_request import InvalidRequest
-from ..commons.errors.unauthorized_error import UnauthorizedError
 from ..commons.types.error_response import ErrorResponse
 from ..commons.types.organization_id import OrganizationId
 from ..core.api_error import ApiError
@@ -19,10 +13,13 @@ from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..core.serialization import convert_and_respect_annotation_metadata
-from .errors.create_audit_multi_status import CreateAuditMultiStatus
-from .errors.create_incoming_transactions_multi_status import CreateIncomingTransactionsMultiStatus
-from .errors.fraud_multi_status import FraudMultiStatus
-from .types.create_audit_multi_status_response import CreateAuditMultiStatusResponse
+from ..errors.bad_request_error import BadRequestError
+from ..errors.conflict_error import ConflictError
+from ..errors.forbidden_error import ForbiddenError
+from ..errors.internal_server_error import InternalServerError
+from ..errors.not_found_error import NotFoundError
+from ..errors.too_many_requests_error import TooManyRequestsError
+from ..errors.unauthorized_error import UnauthorizedError
 from .types.create_audit_request_data_union import CreateAuditRequestDataUnion
 from .types.create_audit_response_body import CreateAuditResponseBody
 from .types.create_file_upload_data import CreateFileUploadData
@@ -30,11 +27,9 @@ from .types.create_file_upload_url_response import CreateFileUploadUrlResponse
 from .types.earned_rewards_range import EarnedRewardsRange
 from .types.fraudulent_transaction_data import FraudulentTransactionData
 from .types.fraudulent_transaction_object import FraudulentTransactionObject
-from .types.fraudulent_transaction_response import FraudulentTransactionResponse
 from .types.get_earned_rewards_response import GetEarnedRewardsResponse
 from .types.rewarded_transaction_status import RewardedTransactionStatus
 from .types.transactions import Transactions
-from .types.transactions_multi_response import TransactionsMultiResponse
 from .types.transactions_response import TransactionsResponse
 from pydantic import ValidationError
 
@@ -60,7 +55,8 @@ class RawTransactionsClient:
         - `coreTransaction`: For transactions from core banking systems with limited card-level data.<br/>
 
         <b>Required scopes:</b> `transaction:write`<br/>
-        <b>Note:</b> `Maximum of 500 transactions can be created per request`.
+        <b>Note:</b> `Maximum of 500 transactions can be created per request`.<br/>
+        <b>Partial acceptance:</b> when ingestion is over capacity, the transactions that could not be queued come back as `429` items in a `207` response, and the rest of the batch is queued. Send only those again, with the same `id`, after the `Retry-After` header. If none of the batch could be queued, the whole response is a `429` that lists each transaction. See [Rate Limits](/2024-10-01/api/integration-guides/rate-limits#partially-accepted-batches).
 
         Parameters
         ----------
@@ -78,6 +74,7 @@ class RawTransactionsClient:
         Returns
         -------
         HttpResponse[TransactionsResponse]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/transactions",
@@ -86,6 +83,9 @@ class RawTransactionsClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=typing.Sequence[Transactions], direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -100,13 +100,13 @@ class RawTransactionsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 207:
-                raise CreateIncomingTransactionsMultiStatus(
+            if _response.status_code == 400:
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        TransactionsMultiResponse,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=TransactionsMultiResponse,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -122,30 +122,30 @@ class RawTransactionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 400:
-                raise InvalidRequest(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
             if _response.status_code == 409:
                 raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -190,6 +190,7 @@ class RawTransactionsClient:
         Returns
         -------
         HttpResponse[FraudulentTransactionObject]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/fraud",
@@ -198,6 +199,9 @@ class RawTransactionsClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=typing.Sequence[FraudulentTransactionData], direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -212,13 +216,13 @@ class RawTransactionsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 207:
-                raise FraudMultiStatus(
+            if _response.status_code == 400:
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        FraudulentTransactionResponse,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=FraudulentTransactionResponse,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -234,8 +238,8 @@ class RawTransactionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -245,8 +249,8 @@ class RawTransactionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -292,6 +296,7 @@ class RawTransactionsClient:
         Returns
         -------
         HttpResponse[CreateAuditResponseBody]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/audits",
@@ -300,6 +305,9 @@ class RawTransactionsClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=typing.Sequence[CreateAuditRequestDataUnion], direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -314,13 +322,13 @@ class RawTransactionsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 207:
-                raise CreateAuditMultiStatus(
+            if _response.status_code == 400:
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        CreateAuditMultiStatusResponse,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=CreateAuditMultiStatusResponse,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -336,30 +344,8 @@ class RawTransactionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 400:
-                raise InvalidRequest(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
             if _response.status_code == 404:
-                raise DoesNotExistError(
+                raise NotFoundError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -371,6 +357,28 @@ class RawTransactionsClient:
                 )
             if _response.status_code == 409:
                 raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -417,6 +425,7 @@ class RawTransactionsClient:
         Returns
         -------
         HttpResponse[CreateFileUploadUrlResponse]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/transactions/uploads",
@@ -425,6 +434,9 @@ class RawTransactionsClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=typing.Sequence[CreateFileUploadData], direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -439,8 +451,8 @@ class RawTransactionsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 403:
-                raise ForbiddenError(
+            if _response.status_code == 400:
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -461,8 +473,19 @@ class RawTransactionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -547,6 +570,7 @@ class RawTransactionsClient:
         Returns
         -------
         HttpResponse[GetEarnedRewardsResponse]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/earned-rewards",
@@ -573,7 +597,7 @@ class RawTransactionsClient:
                 )
                 return HttpResponse(response=_response, data=_data)
             if _response.status_code == 400:
-                raise InvalidRequest(
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -595,7 +619,18 @@ class RawTransactionsClient:
                     ),
                 )
             if _response.status_code == 404:
-                raise DoesNotExistError(
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -644,7 +679,8 @@ class AsyncRawTransactionsClient:
         - `coreTransaction`: For transactions from core banking systems with limited card-level data.<br/>
 
         <b>Required scopes:</b> `transaction:write`<br/>
-        <b>Note:</b> `Maximum of 500 transactions can be created per request`.
+        <b>Note:</b> `Maximum of 500 transactions can be created per request`.<br/>
+        <b>Partial acceptance:</b> when ingestion is over capacity, the transactions that could not be queued come back as `429` items in a `207` response, and the rest of the batch is queued. Send only those again, with the same `id`, after the `Retry-After` header. If none of the batch could be queued, the whole response is a `429` that lists each transaction. See [Rate Limits](/2024-10-01/api/integration-guides/rate-limits#partially-accepted-batches).
 
         Parameters
         ----------
@@ -662,6 +698,7 @@ class AsyncRawTransactionsClient:
         Returns
         -------
         AsyncHttpResponse[TransactionsResponse]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/transactions",
@@ -670,6 +707,9 @@ class AsyncRawTransactionsClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=typing.Sequence[Transactions], direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -684,13 +724,13 @@ class AsyncRawTransactionsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 207:
-                raise CreateIncomingTransactionsMultiStatus(
+            if _response.status_code == 400:
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        TransactionsMultiResponse,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=TransactionsMultiResponse,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -706,30 +746,30 @@ class AsyncRawTransactionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 400:
-                raise InvalidRequest(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
             if _response.status_code == 409:
                 raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -774,6 +814,7 @@ class AsyncRawTransactionsClient:
         Returns
         -------
         AsyncHttpResponse[FraudulentTransactionObject]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/fraud",
@@ -782,6 +823,9 @@ class AsyncRawTransactionsClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=typing.Sequence[FraudulentTransactionData], direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -796,13 +840,13 @@ class AsyncRawTransactionsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 207:
-                raise FraudMultiStatus(
+            if _response.status_code == 400:
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        FraudulentTransactionResponse,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=FraudulentTransactionResponse,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -818,8 +862,8 @@ class AsyncRawTransactionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -829,8 +873,8 @@ class AsyncRawTransactionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -876,6 +920,7 @@ class AsyncRawTransactionsClient:
         Returns
         -------
         AsyncHttpResponse[CreateAuditResponseBody]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/audits",
@@ -884,6 +929,9 @@ class AsyncRawTransactionsClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=typing.Sequence[CreateAuditRequestDataUnion], direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -898,13 +946,13 @@ class AsyncRawTransactionsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 207:
-                raise CreateAuditMultiStatus(
+            if _response.status_code == 400:
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        CreateAuditMultiStatusResponse,
+                        ErrorResponse,
                         parse_obj_as(
-                            type_=CreateAuditMultiStatusResponse,  # type: ignore
+                            type_=ErrorResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -920,30 +968,8 @@ class AsyncRawTransactionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 500:
-                raise InternalServerError(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
-            if _response.status_code == 400:
-                raise InvalidRequest(
-                    headers=dict(_response.headers),
-                    body=typing.cast(
-                        ErrorResponse,
-                        parse_obj_as(
-                            type_=ErrorResponse,  # type: ignore
-                            object_=_response.json(),
-                        ),
-                    ),
-                )
             if _response.status_code == 404:
-                raise DoesNotExistError(
+                raise NotFoundError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -955,6 +981,28 @@ class AsyncRawTransactionsClient:
                 )
             if _response.status_code == 409:
                 raise ConflictError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -1001,6 +1049,7 @@ class AsyncRawTransactionsClient:
         Returns
         -------
         AsyncHttpResponse[CreateFileUploadUrlResponse]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/transactions/uploads",
@@ -1009,6 +1058,9 @@ class AsyncRawTransactionsClient:
                 "data": convert_and_respect_annotation_metadata(
                     object_=data, annotation=typing.Sequence[CreateFileUploadData], direction="write"
                 ),
+            },
+            headers={
+                "content-type": "application/json",
             },
             request_options=request_options,
             omit=OMIT,
@@ -1023,8 +1075,8 @@ class AsyncRawTransactionsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 403:
-                raise ForbiddenError(
+            if _response.status_code == 400:
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -1045,8 +1097,19 @@ class AsyncRawTransactionsClient:
                         ),
                     ),
                 )
-            if _response.status_code == 400:
-                raise InvalidRequest(
+            if _response.status_code == 403:
+                raise ForbiddenError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -1131,6 +1194,7 @@ class AsyncRawTransactionsClient:
         Returns
         -------
         AsyncHttpResponse[GetEarnedRewardsResponse]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/earned-rewards",
@@ -1157,7 +1221,7 @@ class AsyncRawTransactionsClient:
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
             if _response.status_code == 400:
-                raise InvalidRequest(
+                raise BadRequestError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -1179,7 +1243,18 @@ class AsyncRawTransactionsClient:
                     ),
                 )
             if _response.status_code == 404:
-                raise DoesNotExistError(
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,

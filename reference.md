@@ -57,7 +57,7 @@ client.auth.get_token(
 <dl>
 <dd>
 
-**x_kard_target_issuer:** `typing.Optional[str]` — (Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.
+**kard_target_issuer:** `typing.Optional[str]` — (Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.
     
 </dd>
 </dl>
@@ -120,9 +120,9 @@ client = KardApi(
 client.files.get_metadata(
     organization_id="organization-123",
     page_size=5,
-    filter_date_from="2025-02-20T21:56:23Z",
-    filter_date_to="2025-03-20T21:56:23Z",
-    filter_file_type="earnedRewardApprovedDailyReconciliationFile",
+    filter_date_from="2026-08-01T00:00:00Z",
+    filter_date_to="2026-08-31T23:59:59Z",
+    filter_file_type="payoutReconciliationFile",
     sort=[
         "-sentDate"
     ],
@@ -150,7 +150,7 @@ client.files.get_metadata(
 <dl>
 <dd>
 
-**filter_date_from:** `typing.Optional[str]` — Start date for filtering files (format ISO8601). If not provided, defaults to current date minus 1 month.
+**filter_date_from:** `typing.Optional[str]` — Start of the range, applied to the file's original send date (`sentAt`), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date minus 1 month.
     
 </dd>
 </dl>
@@ -158,7 +158,7 @@ client.files.get_metadata(
 <dl>
 <dd>
 
-**filter_date_to:** `typing.Optional[str]` — End date for filtering files (format ISO8601). If not provided, defaults to current date.
+**filter_date_to:** `typing.Optional[str]` — End of the range, applied to the file's original send date (`sentAt`), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date.
     
 </dd>
 </dl>
@@ -166,7 +166,7 @@ client.files.get_metadata(
 <dl>
 <dd>
 
-**filter_file_type:** `typing.Optional[FileType]` — The document file type.
+**filter_file_type:** `typing.Optional[FileType]` — File type to return. `payoutReconciliationFile` and its deprecated alias `monthlyReconciliationFile` return the same files; `type` on each record echoes the name used in the filter.
     
 </dd>
 </dl>
@@ -199,283 +199,6 @@ client.files.get_metadata(
 <dd>
 
 **sort:** `typing.Optional[typing.Union[FilesMetadataSortOptions, typing.Sequence[FilesMetadataSortOptions]]]` — If provided, response will be sorted by the specified fields. Defaults to descending sentDate, equivalent to "-sentDate"
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Subscriptions
-<details><summary><code>client.notifications.subscriptions.<a href="src/kard/notifications/subscriptions/client.py">get</a>(...) -> SubscriptionsResponseObject</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Call this endpoint to fetch the subscriptions of the provided issuer.<br/>
-<b>Required scopes:</b> `notifications:read`
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.notifications.subscriptions.get(
-    organization_id="organization-123",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `OrganizationId` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filter_event_name:** `typing.Optional[NotificationType]` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.notifications.subscriptions.<a href="src/kard/notifications/subscriptions/client.py">create</a>(...) -> CreateSubscriptionsResponseObject</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Call this endpoint to subscribe to notification events.<br/>
-<b>Required scopes:</b> `notifications:write`
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-from kard.notifications.subscriptions import SubscriptionRequestUnion_Subscription, SubscriptionRequestAttributes
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.notifications.subscriptions.create(
-    organization_id="organization-123",
-    data=[
-        SubscriptionRequestUnion_Subscription(
-            attributes=SubscriptionRequestAttributes(
-                event_name="earnedRewardApproved",
-                webhook_url="https://webhookUrl.com/post",
-                enabled=True,
-            ),
-        )
-    ],
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `OrganizationId` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `SubscriptionRequestBody` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.notifications.subscriptions.<a href="src/kard/notifications/subscriptions/client.py">update</a>(...) -> UpdateSubscriptionsResponseObject</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Call this endpoint to update existing notification subscriptions.<br/>
-<b>Required scopes:</b> `notifications:write`
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-from kard.notifications.subscriptions import UpdateSubscriptionRequestUnion_Subscription, UpdateSubscriptionRequestAttributes
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.notifications.subscriptions.update(
-    organization_id="organization-123",
-    subscription_id="subscription-123",
-    data=UpdateSubscriptionRequestUnion_Subscription(
-        attributes=UpdateSubscriptionRequestAttributes(
-            event_name="earnedRewardApproved",
-            webhook_url="https://webhookUrl.com/post",
-            enabled=True,
-        ),
-    ),
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `OrganizationId` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**subscription_id:** `SubscriptionId` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `UpdateSubscriptionRequestBody` 
     
 </dd>
 </dl>
@@ -544,1412 +267,6 @@ client.organizations.get()
 
 <dl>
 <dd>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Children
-<details><summary><code>client.organizations.children.<a href="src/kard/organizations/children/client.py">list</a>(...) -> ChildOrganizationListResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-List child organizations belonging to the authenticated issuer
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.children.list(
-    organization_id="organizationId",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**page_after:** `typing.Optional[str]` — Cursor value for the next page of results
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**page_size:** `typing.Optional[int]` — Maximum number of records to return [1 - 200] (default = 200)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.children.<a href="src/kard/organizations/children/client.py">create</a>(...) -> ChildOrganizationResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Create a child organization by cloning the parent and overriding specified fields. An 8-digit numeric ID is generated automatically. The name is required, must contain at least two letters or numbers, and may contain only letters, numbers, and spaces.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-from kard.organizations.children import CreateChildRequestData, CreateChildAttributes
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.children.create(
-    organization_id="organizationId",
-    data=CreateChildRequestData(
-        type="organization",
-        attributes=CreateChildAttributes(
-            name="name",
-        ),
-    ),
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `CreateChildRequestBody` — Child organization data for creation
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.children.<a href="src/kard/organizations/children/client.py">get</a>(...) -> ChildOrganizationResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieve a specific child organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.children.get(
-    organization_id="organizationId",
-    child_id="childId",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**child_id:** `str` — Unique identifier of the child organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.children.<a href="src/kard/organizations/children/client.py">update</a>(...) -> ChildOrganizationResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Update a child organization. Only the name can be changed.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-from kard.organizations.children import UpdateChildRequestData, UpdateChildAttributes
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.children.update(
-    organization_id="organizationId",
-    child_id="childId",
-    data=UpdateChildRequestData(
-        type="organization",
-        attributes=UpdateChildAttributes(),
-    ),
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**child_id:** `str` — Unique identifier of the child organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `UpdateChildRequestBody` — Child organization data for update
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.children.<a href="src/kard/organizations/children/client.py">delete</a>(...) -> DeleteResourceResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Delete a child organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.children.delete(
-    organization_id="organizationId",
-    child_id="childId",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**child_id:** `str` — Unique identifier of the child organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## ContentStrategies
-<details><summary><code>client.organizations.content_strategies.<a href="src/kard/organizations/content_strategies/client.py">create</a>(...) -> ContentStrategyResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Create a content strategy for the organization. The strategy name must be unique within the organization.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-from kard.organizations.content_strategies import CreateContentStrategyRequestData, CreateContentStrategyAttributes, ContentStrategyFilters
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.content_strategies.create(
-    organization_id="org-123",
-    data=CreateContentStrategyRequestData(
-        type="contentStrategy",
-        attributes=CreateContentStrategyAttributes(
-            name="Featured Travel",
-            sort="HIGHEST_CASHBACK",
-            filters=ContentStrategyFilters(
-                offer_features=[
-                    "INTERACTIVE"
-                ],
-            ),
-            categories=[
-                "Travel"
-            ],
-            category_exclusions=[
-                "Gas"
-            ],
-            merchant_exclusions=[
-                "merchant-abc"
-            ],
-        ),
-    ),
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `CreateContentStrategyRequestBody` — Content strategy data for creation
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.content_strategies.<a href="src/kard/organizations/content_strategies/client.py">list</a>(...) -> ContentStrategyListResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-List content strategies belonging to the authenticated organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.content_strategies.list(
-    organization_id="organizationId",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filter_name:** `typing.Optional[str]` — Filter by exact content strategy name (unique within an organization)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**page_after:** `typing.Optional[str]` — Cursor value for the next page of results
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**page_size:** `typing.Optional[int]` — Maximum number of records to return [1 - 200] (default = 200)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.content_strategies.<a href="src/kard/organizations/content_strategies/client.py">get</a>(...) -> ContentStrategyResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieve a specific content strategy
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.content_strategies.get(
-    organization_id="organizationId",
-    content_strategy_id="contentStrategyId",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**content_strategy_id:** `str` — Unique identifier of the content strategy (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.content_strategies.<a href="src/kard/organizations/content_strategies/client.py">update</a>(...) -> ContentStrategyResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Replace a content strategy. All fields must be provided; any omitted attribute is treated as cleared.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-from kard.organizations.content_strategies import UpdateContentStrategyRequestData, UpdateContentStrategyAttributes, ContentStrategyFilters
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.content_strategies.update(
-    organization_id="organizationId",
-    content_strategy_id="contentStrategyId",
-    data=UpdateContentStrategyRequestData(
-        type="contentStrategy",
-        attributes=UpdateContentStrategyAttributes(
-            name="name",
-            filters=ContentStrategyFilters(),
-            categories=[
-                "Arts & Entertainment",
-                "Arts & Entertainment"
-            ],
-            category_exclusions=[
-                "Arts & Entertainment",
-                "Arts & Entertainment"
-            ],
-            merchant_exclusions=[
-                "merchantExclusions",
-                "merchantExclusions"
-            ],
-        ),
-    ),
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**content_strategy_id:** `str` — Unique identifier of the content strategy (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `UpdateContentStrategyRequestBody` — Content strategy data for update
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.content_strategies.<a href="src/kard/organizations/content_strategies/client.py">delete</a>(...) -> DeleteResourceResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Delete a content strategy. Returns 409 if the strategy is still referenced by another resource.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.content_strategies.delete(
-    organization_id="organizationId",
-    content_strategy_id="contentStrategyId",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**content_strategy_id:** `str` — Unique identifier of the content strategy (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Placements
-<details><summary><code>client.organizations.placements.<a href="src/kard/organizations/placements/client.py">create</a>(...) -> PlacementFormatUnion</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-from kard.organizations.placements import CreatePlacementDataUnion_Placement, CreateStandardAttributes
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.placements.create(
-    organization_id="org-123",
-    data=CreatePlacementDataUnion_Placement(
-        attributes=CreateStandardAttributes(
-            name="Homepage Banner",
-            available_slots=5,
-        ),
-    ),
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `CreatePlacementRequestBody` — Placement data for creation
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.placements.<a href="src/kard/organizations/placements/client.py">list</a>(...) -> PlacementListResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-List placements belonging to the authenticated organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.placements.list(
-    organization_id="organizationId",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filter_type:** `typing.Optional[PlacementTypeFilter]` — Filter by placement type (placement, placementPushNotification, placementEmail, placementBatchActivation, or placementGroup)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filter_name:** `typing.Optional[str]` — Filter by exact placement name (unique within an organization per type)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filter_content_strategy_id:** `typing.Optional[str]` — Filter by the ID of the content strategy linked to the placement
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**include:** `typing.Optional[str]` — CSV list of related resources to embed in the `included` array. Supported paths: `contentStrategy` (the direct content strategy of a non-batch placement), `slots` (the slot resources of a batch-activation or group placement), `slots.placement` (and the placement each slot references), and `slots.placement.contentStrategy` (and the content strategy of each referenced placement). Dotted paths implicitly include all intermediate resources.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**page_after:** `typing.Optional[str]` — Cursor value for the next page of results
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**page_size:** `typing.Optional[int]` — Maximum number of records to return [1 - 200] (default = 200)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.placements.<a href="src/kard/organizations/placements/client.py">get</a>(...) -> PlacementResource</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieve a specific placement
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.placements.get(
-    organization_id="organizationId",
-    placement_id="placementId",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**placement_id:** `str` — Unique identifier of the placement (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**include:** `typing.Optional[str]` — CSV list of related resources to embed in the `included` array. Supported paths: `contentStrategy` (the direct content strategy of a non-batch placement), `slots` (the slot resources of a batch-activation or group placement), `slots.placement` (and the placement each slot references), and `slots.placement.contentStrategy` (and the content strategy of each referenced placement). Dotted paths implicitly include all intermediate resources.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.placements.<a href="src/kard/organizations/placements/client.py">update</a>(...) -> PlacementFormatUnion</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Replace a placement. All fields must be provided. Use type "placement", "placementPushNotification", "placementEmail", "placementBatchActivation", or "placementGroup" to set the placement kind. If the type is "placementPushNotification", availableSlots is automatically set to 1.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-from kard.organizations.placements import UpdatePlacementDataUnion_Placement, UpdateStandardAttributes
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.placements.update(
-    organization_id="organizationId",
-    placement_id="placementId",
-    data=UpdatePlacementDataUnion_Placement(
-        attributes=UpdateStandardAttributes(
-            name="name",
-            available_slots=1,
-        ),
-    ),
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**placement_id:** `str` — Unique identifier of the placement (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `UpdatePlacementRequestBody` — Placement data for update
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.organizations.placements.<a href="src/kard/organizations/placements/client.py">delete</a>(...) -> DeleteResourceResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Delete a placement
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from kard import KardApi
-from kard.environment import KardApiEnvironment
-
-client = KardApi(
-    client_id="<clientId>",
-    client_secret="<clientSecret>",
-    environment=KardApiEnvironment.PRODUCTION,
-)
-
-client.organizations.placements.delete(
-    organization_id="organizationId",
-    placement_id="placementId",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organization_id:** `str` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**placement_id:** `str` — Unique identifier of the placement (UUID v7)
-    
-</dd>
-</dl>
 
 <dl>
 <dd>
@@ -2050,7 +367,8 @@ Please use the correct type when calling the endpoint:
 - `coreTransaction`: For transactions from core banking systems with limited card-level data.<br/>
 
 <b>Required scopes:</b> `transaction:write`<br/>
-<b>Note:</b> `Maximum of 500 transactions can be created per request`.
+<b>Note:</b> `Maximum of 500 transactions can be created per request`.<br/>
+<b>Partial acceptance:</b> when ingestion is over capacity, the transactions that could not be queued come back as `429` items in a `207` response, and the rest of the batch is queued. Send only those again, with the same `id`, after the `Retry-After` header. If none of the batch could be queued, the whole response is a `429` that lists each transaction. See [Rate Limits](/2024-10-01/api/integration-guides/rate-limits#partially-accepted-batches).
 </dd>
 </dl>
 </dd>
@@ -2088,6 +406,7 @@ client.transactions.create(
                 subtotal=800,
                 currency="USD",
                 direction="DEBIT",
+                classification="PURCHASE",
                 payment_type="CARD",
                 description="ADVANCEAUTO",
                 description_2="ADVANCEAUTO",
@@ -2146,7 +465,12 @@ client.transactions.create(
 <dl>
 <dd>
 
-**request:** `TransactionsRequestBody` 
+**data:** `typing.List[Transactions]` 
+
+Discriminated union representing the request body for submitting a transaction.
+Use `type` to distinguish between the two:
+- `transaction`: For transactions requiring processing and matching by the Kard system.
+- `coreTransaction`: For transactions from core banking systems with limited card-level data.
     
 </dd>
 </dl>
@@ -2241,7 +565,7 @@ client.transactions.create_fraud_markers(
 <dl>
 <dd>
 
-**request:** `FraudulentTransactionRequestBody` 
+**data:** `typing.List[FraudulentTransactionData]` — List of fraudulent transactions to report
     
 </dd>
 </dl>
@@ -2344,7 +668,7 @@ client.transactions.create_audits(
 <dl>
 <dd>
 
-**request:** `CreateAuditRequestBody` 
+**data:** `typing.List[CreateAuditRequestDataUnion]` 
     
 </dd>
 </dl>
@@ -2446,7 +770,7 @@ client.transactions.create_bulk_transactions_upload_url(
 <dl>
 <dd>
 
-**request:** `CreateFileUploadRequestBody` 
+**data:** `typing.List[CreateFileUploadData]` — List of file upload requests (1–10 items per request).
     
 </dd>
 </dl>
@@ -2645,7 +969,7 @@ Call this endpoint to enroll a specified user into your rewards program.<br/>
 ```python
 from kard import KardApi
 from kard.environment import KardApiEnvironment
-from kard.users import UserRequestDataUnion_User, UserRequestAttributes
+from kard.users import UserRequestDataUnion_User, UserRequestAttributes, PhoneNumber, PostalCode
 
 client = KardApi(
     client_id="<clientId>",
@@ -2659,15 +983,34 @@ client.users.create(
         UserRequestDataUnion_User(
             id="1234567890",
             attributes=UserRequestAttributes(
-                zip_code="11238",
                 enrolled_rewards=[
                     "CARDLINKED"
                 ],
                 email="user@example.com",
                 hashed_email="a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                phone_number="+14155552671",
                 birth_year="1990",
                 historical_transactions_sent=True,
+                phone_numbers=[
+                    PhoneNumber(
+                        number="+14155552671",
+                        type="MOBILE",
+                    ),
+                    PhoneNumber(
+                        number="+12125550188",
+                        type="HOME",
+                    )
+                ],
+                postal_codes=[
+                    PostalCode(
+                        code="11238",
+                        type="PHYSICAL",
+                    ),
+                    PostalCode(
+                        code="10028",
+                        type="BILLING",
+                    )
+                ],
+                federated_user_id="9876543210",
             ),
         )
     ],
@@ -2696,6 +1039,91 @@ client.users.create(
 <dd>
 
 **request:** `CreateUsersObject` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.users.<a href="src/kard/users/client.py">get</a>(...) -> UserResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to fetch the details on a specified user.<br/>
+<br/>
+<b>Required scopes:</b>&nbsp;&nbsp;`user:read`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.users.get(
+    organization_id="organization-123",
+    user_id="user-123",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `OrganizationId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**user_id:** `UserId` 
     
 </dd>
 </dl>
@@ -2746,7 +1174,7 @@ Call this endpoint to update the details on a specified user.<br/>
 ```python
 from kard import KardApi
 from kard.environment import KardApiEnvironment
-from kard.users import UpdateUserRequestDataUnion_User, UpdateUserRequestAttributes
+from kard.users import UpdateUserRequestDataUnion_User, UpdateUserRequestAttributes, PhoneNumber, PostalCode
 
 client = KardApi(
     client_id="<clientId>",
@@ -2760,14 +1188,33 @@ client.users.update(
     data=UpdateUserRequestDataUnion_User(
         id="1234567890",
         attributes=UpdateUserRequestAttributes(
-            zip_code="11238",
             enrolled_rewards=[
                 "CARDLINKED"
             ],
             email="user@example.com",
             hashed_email="a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-            phone_number="+14155552671",
             birth_year="1990",
+            phone_numbers=[
+                PhoneNumber(
+                    number="+14155552671",
+                    type="MOBILE",
+                ),
+                PhoneNumber(
+                    number="+12125550188",
+                    type="HOME",
+                )
+            ],
+            postal_codes=[
+                PostalCode(
+                    code="11238",
+                    type="PHYSICAL",
+                ),
+                PostalCode(
+                    code="10028",
+                    type="BILLING",
+                )
+            ],
+            federated_user_id="9876543210",
         ),
     ),
 )
@@ -2802,7 +1249,7 @@ client.users.update(
 <dl>
 <dd>
 
-**request:** `UpdateUserObject` 
+**data:** `UpdateUserRequestDataUnion` 
     
 </dd>
 </dl>
@@ -2907,7 +1354,8 @@ client.users.delete(
 </dl>
 </details>
 
-<details><summary><code>client.users.<a href="src/kard/users/client.py">get</a>(...) -> UserResponseObject</code></summary>
+## Issuers Attributions
+<details><summary><code>client.issuers.attributions.<a href="src/kard/issuers/attributions/client.py">list_attributions</a>(...) -> ListAttributionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -2919,9 +1367,13 @@ client.users.delete(
 <dl>
 <dd>
 
-Call this endpoint to fetch the details on a specified user.<br/>
-<br/>
-<b>Required scopes:</b>&nbsp;&nbsp;`user:read`
+Retrieve the attribution events Kard stores for transaction matching, newest `eventDate` first.
+These are the activations and impressions that count toward matching, plus every activate and boost
+sent through the CTA endpoints. It is not a log of every impression, view or click.
+
+`filter[startDate]` and `filter[endDate]` are required when `filter[userId]` is not provided, with a window of 31 days at most.
+
+<b>Required scopes:</b> `rewards/attributions.read`
 </dd>
 </dl>
 </dd>
@@ -2945,9 +1397,14 @@ client = KardApi(
     environment=KardApiEnvironment.PRODUCTION,
 )
 
-client.users.get(
+client.issuers.attributions.list_attributions(
     organization_id="organization-123",
-    user_id="user-123",
+    filter_user_id="user-123",
+    filter_type="offerAttribution",
+    filter_entity_id="offer-456",
+    filter_event_code=[
+        "ACTIVATE"
+    ],
 )
 
 ```
@@ -2972,7 +1429,1868 @@ client.users.get(
 <dl>
 <dd>
 
-**user_id:** `UserId` 
+**filter_user_id:** `typing.Optional[UserId]` — Return events for this user only
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_type:** `typing.Optional[AttributionType]` — Return events of this attribution type only
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_entity_id:** `typing.Optional[str]` — The offer, notification or slot ID, depending on `filter[type]`. To look up an offer, use it with `filter[type]=offerAttribution`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_event_code:** `typing.Optional[typing.Union[EventCode, typing.Sequence[EventCode]]]` — Return events with any of these event codes
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_medium:** `typing.Optional[typing.Union[AttributionMedium, typing.Sequence[AttributionMedium]]]` — Return events with any of these mediums
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_rank:** `typing.Optional[int]` — Match `state.rank`, the offer's position in the list when the event happened. Only events recorded after this endpoint launched carry `state`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_placement_id:** `typing.Optional[str]` — Match `state.placementId`. Only events recorded after this endpoint launched carry `state`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_start_date:** `typing.Optional[datetime.datetime]` — Return events with `eventDate` at or after this time (ISO 8601, inclusive)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_end_date:** `typing.Optional[datetime.datetime]` — Return events with `eventDate` before this time (ISO 8601, exclusive)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_after:** `typing.Optional[str]` — Cursor for forward pagination (next page), taken from `links.next`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_before:** `typing.Optional[str]` — Cursor for backward pagination (previous page), taken from `links.prev`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_size:** `typing.Optional[int]` — Number of items per page. Defaults to 10 if not specified and maximum value allowed 100 items per page.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Notifications Subscriptions
+<details><summary><code>client.notifications.subscriptions.<a href="src/kard/notifications/subscriptions/client.py">get</a>(...) -> SubscriptionsResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to fetch the subscriptions of the provided issuer.<br/>
+<b>Required scopes:</b> `notifications:read`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.notifications.subscriptions.get(
+    organization_id="organization-123",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `OrganizationId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_event_name:** `typing.Optional[NotificationType]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.notifications.subscriptions.<a href="src/kard/notifications/subscriptions/client.py">create</a>(...) -> CreateSubscriptionsResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to subscribe to notification events.<br/>
+<b>Required scopes:</b> `notifications:write`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+from kard.notifications.subscriptions import SubscriptionRequestUnion_Subscription, SubscriptionRequestAttributes
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.notifications.subscriptions.create(
+    organization_id="organization-123",
+    data=[
+        SubscriptionRequestUnion_Subscription(
+            attributes=SubscriptionRequestAttributes(
+                event_name="earnedRewardApproved",
+                webhook_url="https://webhookUrl.com/post",
+                enabled=True,
+            ),
+        )
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `OrganizationId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `typing.List[SubscriptionRequestUnion]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.notifications.subscriptions.<a href="src/kard/notifications/subscriptions/client.py">update</a>(...) -> UpdateSubscriptionsResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to update existing notification subscriptions.<br/>
+<b>Required scopes:</b> `notifications:write`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+from kard.notifications.subscriptions import UpdateSubscriptionRequestUnion_Subscription, UpdateSubscriptionRequestAttributes
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.notifications.subscriptions.update(
+    organization_id="organization-123",
+    subscription_id="subscription-123",
+    data=UpdateSubscriptionRequestUnion_Subscription(
+        attributes=UpdateSubscriptionRequestAttributes(
+            event_name="earnedRewardApproved",
+            webhook_url="https://webhookUrl.com/post",
+            enabled=True,
+        ),
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `OrganizationId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**subscription_id:** `SubscriptionId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `UpdateSubscriptionRequestUnion` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organizations Children
+<details><summary><code>client.organizations.children.<a href="src/kard/organizations/children/client.py">list</a>(...) -> ChildOrganizationListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List child organizations belonging to the authenticated issuer
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.children.list(
+    organization_id="organizationId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_after:** `typing.Optional[str]` — Cursor value for the next page of results
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_size:** `typing.Optional[int]` — Maximum number of records to return [1 - 200] (default = 200)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.children.<a href="src/kard/organizations/children/client.py">create</a>(...) -> ChildOrganizationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a child organization by cloning the parent and overriding specified fields. An 8-digit numeric ID is generated automatically. The name is required, must contain at least two letters or numbers, and may contain only letters, numbers, and spaces.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+from kard.organizations.children import CreateChildRequestData, CreateChildAttributes
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.children.create(
+    organization_id="organizationId",
+    data=CreateChildRequestData(
+        type="organization",
+        attributes=CreateChildAttributes(
+            name="name",
+        ),
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `CreateChildRequestData` — Child organization data for creation
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.children.<a href="src/kard/organizations/children/client.py">get</a>(...) -> ChildOrganizationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a specific child organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.children.get(
+    organization_id="organizationId",
+    child_id="childId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**child_id:** `str` — Unique identifier of the child organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.children.<a href="src/kard/organizations/children/client.py">delete</a>(...) -> DeleteResourceResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a child organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.children.delete(
+    organization_id="organizationId",
+    child_id="childId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**child_id:** `str` — Unique identifier of the child organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.children.<a href="src/kard/organizations/children/client.py">update</a>(...) -> ChildOrganizationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a child organization. Only the name can be changed.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+from kard.organizations.children import UpdateChildRequestData, UpdateChildAttributes
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.children.update(
+    organization_id="organizationId",
+    child_id="childId",
+    data=UpdateChildRequestData(
+        type="organization",
+        attributes=UpdateChildAttributes(),
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**child_id:** `str` — Unique identifier of the child organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `UpdateChildRequestData` — Child organization data for update
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organizations ContentStrategies
+<details><summary><code>client.organizations.content_strategies.<a href="src/kard/organizations/content_strategies/client.py">list</a>(...) -> ContentStrategyListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List content strategies belonging to the authenticated organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.content_strategies.list(
+    organization_id="organizationId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_name:** `typing.Optional[str]` — Filter by exact content strategy name (unique within an organization)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_after:** `typing.Optional[str]` — Cursor value for the next page of results
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_size:** `typing.Optional[int]` — Maximum number of records to return [1 - 200] (default = 200)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.content_strategies.<a href="src/kard/organizations/content_strategies/client.py">create</a>(...) -> ContentStrategyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a content strategy for the organization. The strategy name must be unique within the organization.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+from kard.organizations.content_strategies import CreateContentStrategyRequestData, CreateContentStrategyAttributes, ContentStrategyFilters
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.content_strategies.create(
+    organization_id="org-123",
+    data=CreateContentStrategyRequestData(
+        type="contentStrategy",
+        attributes=CreateContentStrategyAttributes(
+            name="Featured Travel",
+            sort="HIGHEST_CASHBACK",
+            filters=ContentStrategyFilters(
+                merchants=[
+                    "merchant-123"
+                ],
+                offer_features=[
+                    "INTERACTIVE"
+                ],
+            ),
+            categories=[
+                "Travel"
+            ],
+            category_exclusions=[
+                "Gas"
+            ],
+            merchant_exclusions=[
+                "merchant-abc"
+            ],
+        ),
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `CreateContentStrategyRequestData` — Content strategy data for creation
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.content_strategies.<a href="src/kard/organizations/content_strategies/client.py">get</a>(...) -> ContentStrategyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a specific content strategy
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.content_strategies.get(
+    organization_id="organizationId",
+    content_strategy_id="contentStrategyId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**content_strategy_id:** `str` — Unique identifier of the content strategy (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.content_strategies.<a href="src/kard/organizations/content_strategies/client.py">update</a>(...) -> ContentStrategyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace a content strategy. All fields must be provided; any omitted attribute is treated as cleared.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+from kard.organizations.content_strategies import UpdateContentStrategyRequestData, UpdateContentStrategyAttributes, ContentStrategyFilters
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.content_strategies.update(
+    organization_id="organizationId",
+    content_strategy_id="contentStrategyId",
+    data=UpdateContentStrategyRequestData(
+        type="contentStrategy",
+        attributes=UpdateContentStrategyAttributes(
+            name="name",
+            filters=ContentStrategyFilters(),
+            categories=[
+                "Arts & Entertainment"
+            ],
+            category_exclusions=[
+                "Arts & Entertainment"
+            ],
+            merchant_exclusions=[
+                "merchantExclusions"
+            ],
+        ),
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**content_strategy_id:** `str` — Unique identifier of the content strategy (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `UpdateContentStrategyRequestData` — Content strategy data for update
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.content_strategies.<a href="src/kard/organizations/content_strategies/client.py">delete</a>(...) -> DeleteResourceResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a content strategy. Returns 409 if the strategy is still referenced by another resource.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.content_strategies.delete(
+    organization_id="organizationId",
+    content_strategy_id="contentStrategyId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**content_strategy_id:** `str` — Unique identifier of the content strategy (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organizations Placements
+<details><summary><code>client.organizations.placements.<a href="src/kard/organizations/placements/client.py">list</a>(...) -> PlacementListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List placements belonging to the authenticated organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.placements.list(
+    organization_id="organizationId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_type:** `typing.Optional[PlacementTypeFilter]` — Filter by placement type (placement, placementPushNotification, placementEmail, placementBatchActivation, or placementGroup)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_name:** `typing.Optional[str]` — Filter by exact placement name (unique within an organization per type)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_content_strategy_id:** `typing.Optional[str]` — Filter by the ID of the content strategy linked to the placement
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include:** `typing.Optional[str]` — CSV list of related resources to embed in the `included` array. Supported paths: `contentStrategy` (the direct content strategy of a non-batch placement), `slots` (the slot resources of a batch-activation or group placement), `slots.placement` (and the placement each slot references), and `slots.placement.contentStrategy` (and the content strategy of each referenced placement). Dotted paths implicitly include all intermediate resources.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_after:** `typing.Optional[str]` — Cursor value for the next page of results
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**page_size:** `typing.Optional[int]` — Maximum number of records to return [1 - 200] (default = 200)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.<a href="src/kard/organizations/placements/client.py">create</a>(...) -> PlacementFormatUnion</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+from kard.organizations.placements import CreatePlacementDataUnion_Placement, CreateStandardAttributes
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.placements.create(
+    organization_id="org-123",
+    data=CreatePlacementDataUnion_Placement(
+        attributes=CreateStandardAttributes(
+            name="Homepage Banner",
+            available_slots=5,
+        ),
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `CreatePlacementDataUnion` — Placement data for creation
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.<a href="src/kard/organizations/placements/client.py">get</a>(...) -> PlacementResource</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a specific placement
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.placements.get(
+    organization_id="organizationId",
+    placement_id="placementId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**placement_id:** `str` — Unique identifier of the placement (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include:** `typing.Optional[str]` — CSV list of related resources to embed in the `included` array. Supported paths: `contentStrategy` (the direct content strategy of a non-batch placement), `slots` (the slot resources of a batch-activation or group placement), `slots.placement` (and the placement each slot references), and `slots.placement.contentStrategy` (and the content strategy of each referenced placement). Dotted paths implicitly include all intermediate resources.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.<a href="src/kard/organizations/placements/client.py">update</a>(...) -> PlacementFormatUnion</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace a placement. All fields must be provided. Use type "placement", "placementPushNotification", "placementEmail", "placementBatchActivation", or "placementGroup" to set the placement kind. If the type is "placementPushNotification", availableSlots is automatically set to 1.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+from kard.organizations.placements import UpdatePlacementDataUnion_Placement, UpdateStandardAttributes
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.placements.update(
+    organization_id="organizationId",
+    placement_id="placementId",
+    data=UpdatePlacementDataUnion_Placement(
+        attributes=UpdateStandardAttributes(
+            name="name",
+            available_slots=1,
+        ),
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**placement_id:** `str` — Unique identifier of the placement (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `UpdatePlacementDataUnion` — Placement data for update
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.<a href="src/kard/organizations/placements/client.py">delete</a>(...) -> DeleteResourceResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a placement
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.placements.delete(
+    organization_id="organizationId",
+    placement_id="placementId",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**placement_id:** `str` — Unique identifier of the placement (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.organizations.placements.<a href="src/kard/organizations/placements/client.py">create_on_demand</a>(...) -> OnDemandPlacementResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Fire a one-off ad-hoc push or email notification batch for the organization without a persistent placement. Pin the audience with exactly one of `placementId` or `offerIds` (supplying both or neither is rejected). Rate limited to once per 24 hours per issuer: a request inside the window returns 429 with a `Retry-After` header indicating how many seconds to wait. On success the workflow is triggered and a 202 is returned with the recorded request id.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from kard import KardApi
+from kard.environment import KardApiEnvironment
+from kard.organizations.placements_common import CreateOnDemandPlacementData, CreateOnDemandPlacementAttributes
+
+client = KardApi(
+    client_id="<clientId>",
+    client_secret="<clientSecret>",
+    environment=KardApiEnvironment.PRODUCTION,
+)
+
+client.organizations.placements.create_on_demand(
+    organization_id="org-123",
+    data=CreateOnDemandPlacementData(
+        type="placementOnDemand",
+        attributes=CreateOnDemandPlacementAttributes(
+            medium="push",
+            placement_id="01961e5a-b74c-7d42-8456-d3a1f2c90e71",
+        ),
+    ),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organization_id:** `str` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `CreateOnDemandPlacementData` — On-demand placement fire parameters
     
 </dd>
 </dl>
@@ -3094,7 +3412,12 @@ client.users.attributions.create(
 <dl>
 <dd>
 
-**request:** `CreateAttributionRequestObject` 
+**data:** `typing.List[CreateAttributionRequestUnion]` 
+
+Discriminated union representing the request body for submitting attribution events.
+Use `type` to distinguish between the two:
+- `offerAttribution`: Events related to viewing or interacting with an offer.
+- `notificationAttribution`: Events related to viewing or interacting with a notification.
     
 </dd>
 </dl>
@@ -3440,7 +3763,7 @@ client.users.attributions.activate_placement_slot(
 </dl>
 </details>
 
-## WebView
+## Users Auth
 <details><summary><code>client.users.auth.<a href="src/kard/users/auth/client.py">get_web_view_token</a>(...) -> WebViewTokenResponse</code></summary>
 <dl>
 <dd>
@@ -3524,7 +3847,7 @@ client.users.auth.get_web_view_token(
 </dl>
 </details>
 
-## Rewards
+## Users Rewards
 <details><summary><code>client.users.rewards.<a href="src/kard/users/rewards/client.py">offers</a>(...) -> OffersResponseObject</code></summary>
 <dl>
 <dd>
@@ -3636,7 +3959,7 @@ client.users.rewards.offers(
 <dl>
 <dd>
 
-**filter_purchase_channel:** `typing.Optional[typing.List[PurchaseChannel]]` 
+**filter_purchase_channel:** `typing.Optional[typing.Union[PurchaseChannel, typing.Sequence[PurchaseChannel]]]` 
     
 </dd>
 </dl>
@@ -3653,6 +3976,14 @@ client.users.rewards.offers(
 <dd>
 
 **filter_is_targeted:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filter_has_interacted:** `typing.Optional[bool]` — When `true`, returns only offers the user has interacted with. First come offers that require an `ACTIVATE` attribution event and that the user has activated. Then come offers that require attribution with only an `IMPRESSION` event: viewing them through this endpoint logs that impression, so they need no prior event. When `false` or omitted, no interaction filter applies.
     
 </dd>
 </dl>
@@ -3677,6 +4008,14 @@ client.users.rewards.offers(
 <dd>
 
 **supported_components:** `typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]` — UI component types to include in the response.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_web_view_links:** `typing.Optional[bool]` — When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
     
 </dd>
 </dl>
@@ -3797,6 +4136,14 @@ client.users.rewards.placement_content(
 <dd>
 
 **supported_components:** `typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]` — UI component types to include in the response.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_web_view_links:** `typing.Optional[bool]` — When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. This covers offers in `data` for standard, email, and push placements, and offers inside each `placementBatch` slot. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
     
 </dd>
 </dl>
@@ -4002,6 +4349,14 @@ client.users.rewards.locations(
 <dd>
 
 **supported_components:** `typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]]` — UI component types to include in included offers.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_web_view_links:** `typing.Optional[bool]` — When `true`, each included `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Requires `include=offers`. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
     
 </dd>
 </dl>

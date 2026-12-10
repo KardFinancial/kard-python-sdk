@@ -12,25 +12,6 @@ from .create_batch_activation_slot import CreateBatchActivationSlot
 class CreateBatchActivationAttributes(UniversalBaseModel):
     """
     Attributes for creating a batch-activation placement
-
-    Examples
-    --------
-    from kard.organizations.placements import (
-        CreateBatchActivationAttributes,
-        CreateBatchActivationSlot,
-    )
-
-    CreateBatchActivationAttributes(
-        name="Weekly Cohort",
-        refresh_interval="P7D",
-        slots=[
-            CreateBatchActivationSlot(
-                placement_id="01961e5a-f26f-7e44-ce5f-1ad7c9fb4e67",
-                alias="primary",
-                short_description="Featured deals refreshed each week",
-            )
-        ],
-    )
     """
 
     name: str = pydantic.Field()

@@ -30,64 +30,6 @@ class ContentStrategiesClient:
         """
         return self._raw_client
 
-    def create(
-        self,
-        organization_id: str,
-        *,
-        data: CreateContentStrategyRequestData,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> ContentStrategyResponse:
-        """
-        Create a content strategy for the organization. The strategy name must be unique within the organization.
-
-        Parameters
-        ----------
-        organization_id : str
-            Unique identifier of the organization
-
-        data : CreateContentStrategyRequestData
-            Content strategy data for creation
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        ContentStrategyResponse
-            Created content strategy resource
-
-        Examples
-        --------
-        from kard import KardApi
-        from kard.organizations.content_strategies import (
-            ContentStrategyFilters,
-            CreateContentStrategyAttributes,
-            CreateContentStrategyRequestData,
-        )
-
-        client = KardApi(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-        client.organizations.content_strategies.create(
-            organization_id="org-123",
-            data=CreateContentStrategyRequestData(
-                attributes=CreateContentStrategyAttributes(
-                    name="Featured Travel",
-                    sort="HIGHEST_CASHBACK",
-                    filters=ContentStrategyFilters(
-                        offer_features=["INTERACTIVE"],
-                    ),
-                    categories=["Travel"],
-                    category_exclusions=["Gas"],
-                    merchant_exclusions=["merchant-abc"],
-                ),
-            ),
-        )
-        """
-        _response = self._raw_client.create(organization_id, data=data, request_options=request_options)
-        return _response.data
-
     def list(
         self,
         organization_id: str,
@@ -141,6 +83,65 @@ class ContentStrategiesClient:
             page_size=page_size,
             request_options=request_options,
         )
+        return _response.data
+
+    def create(
+        self,
+        organization_id: str,
+        *,
+        data: CreateContentStrategyRequestData,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ContentStrategyResponse:
+        """
+        Create a content strategy for the organization. The strategy name must be unique within the organization.
+
+        Parameters
+        ----------
+        organization_id : str
+            Unique identifier of the organization
+
+        data : CreateContentStrategyRequestData
+            Content strategy data for creation
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ContentStrategyResponse
+            Created content strategy resource
+
+        Examples
+        --------
+        from kard import KardApi
+        from kard.organizations.content_strategies import (
+            ContentStrategyFilters,
+            CreateContentStrategyAttributes,
+            CreateContentStrategyRequestData,
+        )
+
+        client = KardApi(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+        client.organizations.content_strategies.create(
+            organization_id="org-123",
+            data=CreateContentStrategyRequestData(
+                attributes=CreateContentStrategyAttributes(
+                    name="Featured Travel",
+                    sort="HIGHEST_CASHBACK",
+                    filters=ContentStrategyFilters(
+                        merchants=["merchant-123"],
+                        offer_features=["INTERACTIVE"],
+                    ),
+                    categories=["Travel"],
+                    category_exclusions=["Gas"],
+                    merchant_exclusions=["merchant-abc"],
+                ),
+            ),
+        )
+        """
+        _response = self._raw_client.create(organization_id, data=data, request_options=request_options)
         return _response.data
 
     def get(
@@ -231,12 +232,9 @@ class ContentStrategiesClient:
                 attributes=UpdateContentStrategyAttributes(
                     name="name",
                     filters=ContentStrategyFilters(),
-                    categories=["Arts & Entertainment", "Arts & Entertainment"],
-                    category_exclusions=[
-                        "Arts & Entertainment",
-                        "Arts & Entertainment",
-                    ],
-                    merchant_exclusions=["merchantExclusions", "merchantExclusions"],
+                    categories=["Arts & Entertainment"],
+                    category_exclusions=["Arts & Entertainment"],
+                    merchant_exclusions=["merchantExclusions"],
                 ),
             ),
         )
@@ -266,6 +264,7 @@ class ContentStrategiesClient:
         Returns
         -------
         DeleteResourceResponse
+
 
         Examples
         --------
@@ -298,72 +297,6 @@ class AsyncContentStrategiesClient:
         AsyncRawContentStrategiesClient
         """
         return self._raw_client
-
-    async def create(
-        self,
-        organization_id: str,
-        *,
-        data: CreateContentStrategyRequestData,
-        request_options: typing.Optional[RequestOptions] = None,
-    ) -> ContentStrategyResponse:
-        """
-        Create a content strategy for the organization. The strategy name must be unique within the organization.
-
-        Parameters
-        ----------
-        organization_id : str
-            Unique identifier of the organization
-
-        data : CreateContentStrategyRequestData
-            Content strategy data for creation
-
-        request_options : typing.Optional[RequestOptions]
-            Request-specific configuration.
-
-        Returns
-        -------
-        ContentStrategyResponse
-            Created content strategy resource
-
-        Examples
-        --------
-        import asyncio
-
-        from kard import AsyncKardApi
-        from kard.organizations.content_strategies import (
-            ContentStrategyFilters,
-            CreateContentStrategyAttributes,
-            CreateContentStrategyRequestData,
-        )
-
-        client = AsyncKardApi(
-            client_id="YOUR_CLIENT_ID",
-            client_secret="YOUR_CLIENT_SECRET",
-        )
-
-
-        async def main() -> None:
-            await client.organizations.content_strategies.create(
-                organization_id="org-123",
-                data=CreateContentStrategyRequestData(
-                    attributes=CreateContentStrategyAttributes(
-                        name="Featured Travel",
-                        sort="HIGHEST_CASHBACK",
-                        filters=ContentStrategyFilters(
-                            offer_features=["INTERACTIVE"],
-                        ),
-                        categories=["Travel"],
-                        category_exclusions=["Gas"],
-                        merchant_exclusions=["merchant-abc"],
-                    ),
-                ),
-            )
-
-
-        asyncio.run(main())
-        """
-        _response = await self._raw_client.create(organization_id, data=data, request_options=request_options)
-        return _response.data
 
     async def list(
         self,
@@ -426,6 +359,73 @@ class AsyncContentStrategiesClient:
             page_size=page_size,
             request_options=request_options,
         )
+        return _response.data
+
+    async def create(
+        self,
+        organization_id: str,
+        *,
+        data: CreateContentStrategyRequestData,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ContentStrategyResponse:
+        """
+        Create a content strategy for the organization. The strategy name must be unique within the organization.
+
+        Parameters
+        ----------
+        organization_id : str
+            Unique identifier of the organization
+
+        data : CreateContentStrategyRequestData
+            Content strategy data for creation
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ContentStrategyResponse
+            Created content strategy resource
+
+        Examples
+        --------
+        import asyncio
+
+        from kard import AsyncKardApi
+        from kard.organizations.content_strategies import (
+            ContentStrategyFilters,
+            CreateContentStrategyAttributes,
+            CreateContentStrategyRequestData,
+        )
+
+        client = AsyncKardApi(
+            client_id="YOUR_CLIENT_ID",
+            client_secret="YOUR_CLIENT_SECRET",
+        )
+
+
+        async def main() -> None:
+            await client.organizations.content_strategies.create(
+                organization_id="org-123",
+                data=CreateContentStrategyRequestData(
+                    attributes=CreateContentStrategyAttributes(
+                        name="Featured Travel",
+                        sort="HIGHEST_CASHBACK",
+                        filters=ContentStrategyFilters(
+                            merchants=["merchant-123"],
+                            offer_features=["INTERACTIVE"],
+                        ),
+                        categories=["Travel"],
+                        category_exclusions=["Gas"],
+                        merchant_exclusions=["merchant-abc"],
+                    ),
+                ),
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create(organization_id, data=data, request_options=request_options)
         return _response.data
 
     async def get(
@@ -529,15 +529,9 @@ class AsyncContentStrategiesClient:
                     attributes=UpdateContentStrategyAttributes(
                         name="name",
                         filters=ContentStrategyFilters(),
-                        categories=["Arts & Entertainment", "Arts & Entertainment"],
-                        category_exclusions=[
-                            "Arts & Entertainment",
-                            "Arts & Entertainment",
-                        ],
-                        merchant_exclusions=[
-                            "merchantExclusions",
-                            "merchantExclusions",
-                        ],
+                        categories=["Arts & Entertainment"],
+                        category_exclusions=["Arts & Entertainment"],
+                        merchant_exclusions=["merchantExclusions"],
                     ),
                 ),
             )
@@ -570,6 +564,7 @@ class AsyncContentStrategiesClient:
         Returns
         -------
         DeleteResourceResponse
+
 
         Examples
         --------

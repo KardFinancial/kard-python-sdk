@@ -13,21 +13,6 @@ from .placement_status import PlacementStatus
 class CreatePushNotificationAttributes(UniversalBaseModel):
     """
     Attributes for creating a push-notification placement
-
-    Examples
-    --------
-    from kard.organizations.placements import (
-        Cadence,
-        CreatePushNotificationAttributes,
-    )
-
-    CreatePushNotificationAttributes(
-        name="Push Alert",
-        cadence=Cadence(
-            frequency="DAILY",
-            time_of_day="09:00",
-        ),
-    )
     """
 
     name: str = pydantic.Field()

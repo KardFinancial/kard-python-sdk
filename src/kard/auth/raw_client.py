@@ -25,7 +25,7 @@ class RawAuthClient:
         *,
         client_id: str,
         client_secret: str,
-        x_kard_target_issuer: typing.Optional[str] = None,
+        kard_target_issuer: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[TokenResponse]:
         """
@@ -35,7 +35,7 @@ class RawAuthClient:
 
         client_secret : str
 
-        x_kard_target_issuer : typing.Optional[str]
+        kard_target_issuer : typing.Optional[str]
             (Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.
 
         request_options : typing.Optional[RequestOptions]
@@ -44,6 +44,7 @@ class RawAuthClient:
         Returns
         -------
         HttpResponse[TokenResponse]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             "v2/auth/token",
@@ -53,7 +54,8 @@ class RawAuthClient:
                 "client_secret": client_secret,
             },
             headers={
-                "X-Kard-Target-Issuer": str(x_kard_target_issuer) if x_kard_target_issuer is not None else None,
+                "content-type": "application/json",
+                "X-Kard-Target-Issuer": str(kard_target_issuer) if kard_target_issuer is not None else None,
             },
             request_options=request_options,
             omit=OMIT,
@@ -87,7 +89,7 @@ class AsyncRawAuthClient:
         *,
         client_id: str,
         client_secret: str,
-        x_kard_target_issuer: typing.Optional[str] = None,
+        kard_target_issuer: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[TokenResponse]:
         """
@@ -97,7 +99,7 @@ class AsyncRawAuthClient:
 
         client_secret : str
 
-        x_kard_target_issuer : typing.Optional[str]
+        kard_target_issuer : typing.Optional[str]
             (Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.
 
         request_options : typing.Optional[RequestOptions]
@@ -106,6 +108,7 @@ class AsyncRawAuthClient:
         Returns
         -------
         AsyncHttpResponse[TokenResponse]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             "v2/auth/token",
@@ -115,7 +118,8 @@ class AsyncRawAuthClient:
                 "client_secret": client_secret,
             },
             headers={
-                "X-Kard-Target-Issuer": str(x_kard_target_issuer) if x_kard_target_issuer is not None else None,
+                "content-type": "application/json",
+                "X-Kard-Target-Issuer": str(kard_target_issuer) if kard_target_issuer is not None else None,
             },
             request_options=request_options,
             omit=OMIT,

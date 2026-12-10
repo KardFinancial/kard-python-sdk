@@ -8,53 +8,6 @@ from .user_request_data_union import UserRequestDataUnion
 
 
 class UserResponseObject(UniversalBaseModel):
-    """
-    Examples
-    --------
-    from kard.users import (
-        PhoneNumber,
-        PostalCode,
-        UserRequestAttributes,
-        UserRequestDataUnion_User,
-        UserResponseObject,
-    )
-
-    UserResponseObject(
-        data=UserRequestDataUnion_User(
-            id="1234567890",
-            attributes=UserRequestAttributes(
-                zip_code="11238",
-                enrolled_rewards=["CARDLINKED"],
-                email="user@example.com",
-                hashed_email="a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
-                phone_number="+14155552671",
-                birth_year="1990",
-                historical_transactions_sent=True,
-                phone_numbers=[
-                    PhoneNumber(
-                        number="+14155552671",
-                        type="MOBILE",
-                    ),
-                    PhoneNumber(
-                        number="+12125550188",
-                        type="HOME",
-                    ),
-                ],
-                postal_codes=[
-                    PostalCode(
-                        code="11238",
-                        type="PHYSICAL",
-                    ),
-                    PostalCode(
-                        code="10028",
-                        type="BILLING",
-                    ),
-                ],
-            ),
-        ),
-    )
-    """
-
     data: UserRequestDataUnion
 
     if IS_PYDANTIC_V2:

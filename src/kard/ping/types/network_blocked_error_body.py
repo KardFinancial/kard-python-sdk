@@ -9,14 +9,6 @@ from ...core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 class NetworkBlockedErrorBody(UniversalBaseModel):
     """
     Error response indicating that the network is blocked.
-
-    Examples
-    --------
-    from kard.ping import NetworkBlockedErrorBody
-
-    NetworkBlockedErrorBody(
-        message="Unauthorized",
-    )
     """
 
     message: str = pydantic.Field()

@@ -3,8 +3,6 @@
 import typing
 from json.decoder import JSONDecodeError
 
-from ...commons.errors.internal_server_error import InternalServerError
-from ...commons.errors.unauthorized_error import UnauthorizedError
 from ...commons.types.error_response import ErrorResponse
 from ...commons.types.organization_id import OrganizationId
 from ...commons.types.user_id import UserId
@@ -15,6 +13,9 @@ from ...core.jsonable_encoder import encode_path_param
 from ...core.parse_error import ParsingError
 from ...core.pydantic_utilities import parse_obj_as
 from ...core.request_options import RequestOptions
+from ...errors.internal_server_error import InternalServerError
+from ...errors.too_many_requests_error import TooManyRequestsError
+from ...errors.unauthorized_error import UnauthorizedError
 from .types.web_view_token_response import WebViewTokenResponse
 from pydantic import ValidationError
 
@@ -45,6 +46,7 @@ class RawAuthClient:
         Returns
         -------
         HttpResponse[WebViewTokenResponse]
+
         """
         _response = self._client_wrapper.httpx_client.request(
             f"v2/auth/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/token",
@@ -61,8 +63,8 @@ class RawAuthClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 401:
+                raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -72,8 +74,19 @@ class RawAuthClient:
                         ),
                     ),
                 )
-            if _response.status_code == 401:
-                raise UnauthorizedError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -119,6 +132,7 @@ class AsyncRawAuthClient:
         Returns
         -------
         AsyncHttpResponse[WebViewTokenResponse]
+
         """
         _response = await self._client_wrapper.httpx_client.request(
             f"v2/auth/issuers/{encode_path_param(organization_id)}/users/{encode_path_param(user_id)}/token",
@@ -135,8 +149,8 @@ class AsyncRawAuthClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
-            if _response.status_code == 500:
-                raise InternalServerError(
+            if _response.status_code == 401:
+                raise UnauthorizedError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,
@@ -146,8 +160,19 @@ class AsyncRawAuthClient:
                         ),
                     ),
                 )
-            if _response.status_code == 401:
-                raise UnauthorizedError(
+            if _response.status_code == 429:
+                raise TooManyRequestsError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        ErrorResponse,
+                        parse_obj_as(
+                            type_=ErrorResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
                     headers=dict(_response.headers),
                     body=typing.cast(
                         ErrorResponse,

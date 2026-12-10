@@ -67,6 +67,7 @@ class AttributionsClient:
         -------
         CreateAttributionResponse
 
+
         Examples
         --------
         import datetime
@@ -161,6 +162,7 @@ class AttributionsClient:
         -------
         ActivateOfferResponse
 
+
         Examples
         --------
         from kard import KardApi
@@ -223,6 +225,7 @@ class AttributionsClient:
         -------
         BoostOfferResponse
 
+
         Examples
         --------
         from kard import KardApi
@@ -284,6 +287,7 @@ class AttributionsClient:
         Returns
         -------
         ActivatePlacementSlotResponse
+
 
         Examples
         --------
@@ -352,6 +356,7 @@ class AsyncAttributionsClient:
         Returns
         -------
         CreateAttributionResponse
+
 
         Examples
         --------
@@ -454,6 +459,7 @@ class AsyncAttributionsClient:
         -------
         ActivateOfferResponse
 
+
         Examples
         --------
         import asyncio
@@ -524,6 +530,7 @@ class AsyncAttributionsClient:
         -------
         BoostOfferResponse
 
+
         Examples
         --------
         import asyncio
@@ -593,6 +600,7 @@ class AsyncAttributionsClient:
         Returns
         -------
         ActivatePlacementSlotResponse
+
 
         Examples
         --------

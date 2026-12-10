@@ -3,12 +3,18 @@
 import typing
 
 import pydantic
+from ....commons.types.relationship_multiple import RelationshipMultiple
 from ....core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .category_relationship import CategoryRelationship
 
 
 class CategoryRelationshipObject(UniversalBaseModel):
     category: CategoryRelationship
+    locations: typing.Optional[RelationshipMultiple] = pydantic.Field(default=None)
+    """
+    Locations linked to a local (`source: LOCAL`) offer. Returned only by Get Offer By User
+    when `include=locations` is requested and the offer has locations; omitted otherwise.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
