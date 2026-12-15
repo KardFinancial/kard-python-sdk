@@ -48,6 +48,10 @@ class LocationAttributes(UniversalBaseModel):
             description='Typical price range for this location, rendered as dollar signs from "$" (least expensive) to "$$$$" (most expensive).',
         ),
     ] = None
+    distance: typing.Optional[float] = pydantic.Field(default=None)
+    """
+    Distance in miles from the point given by `filter[latitude]`/`filter[longitude]` to this location. Returned by Get Locations By User only when both are provided; omitted otherwise.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

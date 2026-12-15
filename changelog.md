@@ -1,3 +1,7 @@
+## 30.6.0 - 2026-12-15
+### Added
+* **`LocationAttributes.distance`** — new optional `float` field returning the distance in miles from the coordinates supplied via `filter[latitude]`/`filter[longitude]` to the location; populated by Get Locations By User only when both coordinates are provided, omitted otherwise.
+
 ## 30.5.2 - 2026-12-10
 * SDK regeneration
 * Unable to analyze changes with AI, incrementing PATCH version.
