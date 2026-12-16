@@ -1,3 +1,8 @@
+## 31.0.0 - 2026-12-16
+### Breaking Changes
+* **`UserTransferUpdateAttributes.from_organization_id`** has been renamed to **`originating_issuer_id`**. Update any attribute access or keyword argument usage to use `originating_issuer_id` instead.
+* **`UserTransferUpdateAttributes.to_organization_id`** has been renamed to **`destination_issuer_id`**. Update any attribute access or keyword argument usage to use `destination_issuer_id` instead.
+
 ## 30.6.0 - 2026-12-15
 ### Added
 * **`LocationAttributes.distance`** — new optional `float` field returning the distance in miles from the coordinates supplied via `filter[latitude]`/`filter[longitude]` to the location; populated by Get Locations By User only when both coordinates are provided, omitted otherwise.

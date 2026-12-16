@@ -16,15 +16,15 @@ class UserTransferUpdateAttributes(UniversalBaseModel):
     The final status of the transfer
     """
 
-    from_organization_id: typing_extensions.Annotated[
+    originating_issuer_id: typing_extensions.Annotated[
         str,
-        FieldMetadata(alias="fromOrganizationId"),
-        pydantic.Field(alias="fromOrganizationId", description="Child organization the user moved from"),
+        FieldMetadata(alias="originatingIssuerId"),
+        pydantic.Field(alias="originatingIssuerId", description="Child organization the user moved from"),
     ]
-    to_organization_id: typing_extensions.Annotated[
+    destination_issuer_id: typing_extensions.Annotated[
         str,
-        FieldMetadata(alias="toOrganizationId"),
-        pydantic.Field(alias="toOrganizationId", description="Child organization the user moved to"),
+        FieldMetadata(alias="destinationIssuerId"),
+        pydantic.Field(alias="destinationIssuerId", description="Child organization the user moved to"),
     ]
     completed_at: typing_extensions.Annotated[
         dt.datetime,
