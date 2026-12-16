@@ -14,7 +14,7 @@ class FileMetadataAttribute(UniversalBaseModel):
         FieldMetadata(alias="fileName"),
         pydantic.Field(
             alias="fileName",
-            description="The name of the file. Under `filter[fileType]=payoutReconciliationFile` it is the file name with extension and no path. Under `monthlyReconciliationFile`, the daily file types or no filter it is the full storage key, kept until the deprecated name is removed.",
+            description="The name of the file. Under `filter[fileType]=payoutReconciliationFile` or `filter[fileType]=payableStatementFile` it is the file name with extension and no path. Under `monthlyReconciliationFile`, the daily file types or no filter it is the full storage key, kept until the deprecated name is removed.",
         ),
     ]
     sent_at: typing_extensions.Annotated[
@@ -44,7 +44,7 @@ class FileMetadataAttribute(UniversalBaseModel):
         FieldMetadata(alias="periodStart"),
         pydantic.Field(
             alias="periodStart",
-            description="Start of the reporting period the file covers, inclusive (RFC 3339, UTC), as informed when the file was uploaded. Absent on historical records, on uploads made without a period, and on file types other than the payout reconciliation file.",
+            description="Start of the reporting period the file covers, inclusive (RFC 3339, UTC), as informed when the file was uploaded. Absent on historical records, on uploads made without a period, and on file types other than the payout reconciliation file and the payable statement file.",
         ),
     ] = None
     period_end: typing_extensions.Annotated[

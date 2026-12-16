@@ -1,3 +1,7 @@
+## 31.1.0 - 2026-12-16
+### Added
+* **`FileType`** — new `"payableStatementFile"` value is now accepted wherever a `FileType` is used, enabling filtering and retrieval of payable statement files via the files API. The `file_name` and `period_start` fields on `FileMetadataAttribute` are now also populated for this file type.
+
 ## 31.0.0 - 2026-12-16
 ### Breaking Changes
 * **`UserTransferUpdateAttributes.from_organization_id`** has been renamed to **`originating_issuer_id`**. Update any attribute access or keyword argument usage to use `originating_issuer_id` instead.

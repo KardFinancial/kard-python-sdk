@@ -10,6 +10,7 @@ FileType = typing.Union[
         "monthlyReconciliationFile",
         "cardlinkedReconciliationFile",
         "attributionEventsFile",
+        "payableStatementFile",
     ],
     typing.Any,
 ]
