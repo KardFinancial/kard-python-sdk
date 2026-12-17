@@ -1,3 +1,12 @@
+## 31.2.0 - 2026-12-17
+### Added
+* **`filter_can_redeem`** — new optional parameter on the list-offers methods of `RewardsClient` and `AsyncRewardsClient` (and their raw counterparts) that returns redeemable offers more precisely than the now-deprecated `filter_has_interacted`.
+* **`OfferActivationType`** — new type alias representing the attribution event kind (`"ACTIVATE"`, `"IMPRESSION"`, or `"CUSTOM"`) that activates an offer.
+* **`OfferAttribution`** — new Pydantic model exposing an offer's attribution configuration, including `is_required`, `activation_type`, and `invalidation_interval`.
+* **`OfferCommonFields`** gains new optional fields `effective_start_date`, `activated_date`, `boosted_date`, `deactivation_date`, and `attribution` to surface per-user offer activation lifecycle data.
+### Changed
+* **`filter_has_interacted`** on list-offers methods is deprecated; use `filter_can_redeem` instead, which also includes offers that do not require attribution and does not give display-always offers priority.
+
 ## 31.1.1 - 2026-12-17
 * SDK regeneration
 * Unable to analyze changes with AI, incrementing PATCH version.

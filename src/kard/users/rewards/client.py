@@ -48,6 +48,7 @@ class RewardsClient:
         filter_category: typing.Optional[CategoryOption] = None,
         filter_is_targeted: typing.Optional[bool] = None,
         filter_has_interacted: typing.Optional[bool] = None,
+        filter_can_redeem: typing.Optional[bool] = None,
         sort: typing.Optional[typing.Union[OfferSortOptions, typing.Sequence[OfferSortOptions]]] = None,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
@@ -82,7 +83,11 @@ class RewardsClient:
         filter_is_targeted : typing.Optional[bool]
 
         filter_has_interacted : typing.Optional[bool]
+            Deprecated: use `filter[canRedeem]`, which also returns offers that do not require attribution and gives display-always offers no priority. This filter keeps working.
             When `true`, returns only offers the user has interacted with. First come offers that require an `ACTIVATE` attribution event and that the user has activated. Then come offers that require attribution with only an `IMPRESSION` event: viewing them through this endpoint logs that impression, so they need no prior event. When `false` or omitted, no interaction filter applies.
+
+        filter_can_redeem : typing.Optional[bool]
+            When `true`, returns the kinds of offers `filter[hasInteracted]=true` returns, plus offers that do not require attribution, including offers that only use optional events such as `BOOST`. Offers that require an `ACTIVATE` event the user has activated come first. Unlike `filter[hasInteracted]`, display-always offers get no priority, so one can be left out when another offer takes its merchant channel slot. When both filters are `true`, `filter[hasInteracted]` applies. When `false` or omitted, no redeemability filter applies.
 
         sort : typing.Optional[typing.Union[OfferSortOptions, typing.Sequence[OfferSortOptions]]]
             If provided, response will be sorted by the specified fields
@@ -131,6 +136,7 @@ class RewardsClient:
             filter_category=filter_category,
             filter_is_targeted=filter_is_targeted,
             filter_has_interacted=filter_has_interacted,
+            filter_can_redeem=filter_can_redeem,
             sort=sort,
             include=include,
             supported_components=supported_components,
@@ -366,6 +372,7 @@ class AsyncRewardsClient:
         filter_category: typing.Optional[CategoryOption] = None,
         filter_is_targeted: typing.Optional[bool] = None,
         filter_has_interacted: typing.Optional[bool] = None,
+        filter_can_redeem: typing.Optional[bool] = None,
         sort: typing.Optional[typing.Union[OfferSortOptions, typing.Sequence[OfferSortOptions]]] = None,
         include: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         supported_components: typing.Optional[typing.Union[ComponentType, typing.Sequence[ComponentType]]] = None,
@@ -400,7 +407,11 @@ class AsyncRewardsClient:
         filter_is_targeted : typing.Optional[bool]
 
         filter_has_interacted : typing.Optional[bool]
+            Deprecated: use `filter[canRedeem]`, which also returns offers that do not require attribution and gives display-always offers no priority. This filter keeps working.
             When `true`, returns only offers the user has interacted with. First come offers that require an `ACTIVATE` attribution event and that the user has activated. Then come offers that require attribution with only an `IMPRESSION` event: viewing them through this endpoint logs that impression, so they need no prior event. When `false` or omitted, no interaction filter applies.
+
+        filter_can_redeem : typing.Optional[bool]
+            When `true`, returns the kinds of offers `filter[hasInteracted]=true` returns, plus offers that do not require attribution, including offers that only use optional events such as `BOOST`. Offers that require an `ACTIVATE` event the user has activated come first. Unlike `filter[hasInteracted]`, display-always offers get no priority, so one can be left out when another offer takes its merchant channel slot. When both filters are `true`, `filter[hasInteracted]` applies. When `false` or omitted, no redeemability filter applies.
 
         sort : typing.Optional[typing.Union[OfferSortOptions, typing.Sequence[OfferSortOptions]]]
             If provided, response will be sorted by the specified fields
@@ -457,6 +468,7 @@ class AsyncRewardsClient:
             filter_category=filter_category,
             filter_is_targeted=filter_is_targeted,
             filter_has_interacted=filter_has_interacted,
+            filter_can_redeem=filter_can_redeem,
             sort=sort,
             include=include,
             supported_components=supported_components,

@@ -32,6 +32,8 @@ if typing.TYPE_CHECKING:
     from .location_relationships import LocationRelationships
     from .location_sort_options import LocationSortOptions
     from .locations_response_object import LocationsResponseObject
+    from .offer_activation_type import OfferActivationType
+    from .offer_attribution import OfferAttribution
     from .offer_common_fields import OfferCommonFields
     from .offer_data_union import OfferDataUnion, OfferDataUnion_StandardOffer
     from .offer_links import OfferLinks
@@ -75,6 +77,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "LocationRelationships": ".location_relationships",
     "LocationSortOptions": ".location_sort_options",
     "LocationsResponseObject": ".locations_response_object",
+    "OfferActivationType": ".offer_activation_type",
+    "OfferAttribution": ".offer_attribution",
     "OfferCommonFields": ".offer_common_fields",
     "OfferDataUnion": ".offer_data_union",
     "OfferDataUnion_StandardOffer": ".offer_data_union",
@@ -143,6 +147,8 @@ __all__ = [
     "LocationRelationships",
     "LocationSortOptions",
     "LocationsResponseObject",
+    "OfferActivationType",
+    "OfferAttribution",
     "OfferCommonFields",
     "OfferDataUnion",
     "OfferDataUnion_StandardOffer",

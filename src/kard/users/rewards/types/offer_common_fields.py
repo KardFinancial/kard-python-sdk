@@ -12,6 +12,7 @@ from ....core.serialization import FieldMetadata
 from .amount import Amount
 from .asset import Asset
 from .commission import Commission
+from .offer_attribution import OfferAttribution
 
 
 class OfferCommonFields(UniversalBaseModel):
@@ -46,6 +47,43 @@ class OfferCommonFields(UniversalBaseModel):
         FieldMetadata(alias="startDate"),
         pydantic.Field(alias="startDate", description="Beginning date of offer (UTC)"),
     ]
+    effective_start_date: typing_extensions.Annotated[
+        typing.Optional[dt.datetime],
+        FieldMetadata(alias="effectiveStartDate"),
+        pydantic.Field(
+            alias="effectiveStartDate",
+            description="Date the offer starts for this user (UTC). Equals `startDate` unless the offer requires an `ACTIVATE` or `IMPRESSION` attribution event (see `attribution`). For such an offer it is `null` until the user has that event, then the later of `startDate` and `activatedDate`. Omitted when the user's attribution events could not be loaded for an offer that requires one.",
+        ),
+    ] = None
+    activated_date: typing_extensions.Annotated[
+        typing.Optional[dt.datetime],
+        FieldMetadata(alias="activatedDate"),
+        pydantic.Field(
+            alias="activatedDate",
+            description="Date of the user's earliest still-valid attribution event matching `attribution.activationType` (UTC). Omitted when the user has no such event, the offer has no `activationType`, or the events could not be loaded. `VIEW` events never count.",
+        ),
+    ] = None
+    boosted_date: typing_extensions.Annotated[
+        typing.Optional[dt.datetime],
+        FieldMetadata(alias="boostedDate"),
+        pydantic.Field(
+            alias="boostedDate",
+            description="Date of the user's earliest still-valid `BOOST` attribution event (UTC), for offers boosted by a `BOOST` event. Omitted when the user has no such event or the events could not be loaded.",
+        ),
+    ] = None
+    deactivation_date: typing_extensions.Annotated[
+        typing.Optional[dt.datetime],
+        FieldMetadata(alias="deactivationDate"),
+        pydantic.Field(
+            alias="deactivationDate",
+            description="Date the user's activation expires (UTC): the latest still-valid activation event plus `attribution.invalidationInterval`. Omitted when the offer is not activated, has no invalidation interval, or the events could not be loaded.",
+        ),
+    ] = None
+    attribution: typing.Optional[OfferAttribution] = pydantic.Field(default=None)
+    """
+    How the offer uses attribution events. Omitted when the offer has no attribution configuration.
+    """
+
     expiration_date: typing_extensions.Annotated[
         dt.datetime,
         FieldMetadata(alias="expirationDate"),
