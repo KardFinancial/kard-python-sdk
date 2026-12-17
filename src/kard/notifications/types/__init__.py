@@ -33,7 +33,6 @@ if typing.TYPE_CHECKING:
         NotificationDataUnion_FileProcessingResult,
         NotificationDataUnion_PayoutReconciliationFile,
         NotificationDataUnion_PushNotificationPlacementFile,
-        NotificationDataUnion_UserTransferUpdate,
     )
     from .notification_metadata import NotificationMetadata
     from .notification_payload import NotificationPayload
@@ -45,10 +44,6 @@ if typing.TYPE_CHECKING:
     from .push_notification_placement_file_relationships import PushNotificationPlacementFileRelationships
     from .rejected_transaction_relationships import RejectedTransactionRelationships
     from .user_reward import UserReward
-    from .user_transfer_update_attributes import UserTransferUpdateAttributes
-    from .user_transfer_update_data import UserTransferUpdateData
-    from .user_transfer_update_relationships import UserTransferUpdateRelationships
-    from .user_transfer_update_status import UserTransferUpdateStatus
 _dynamic_imports: typing.Dict[str, str] = {
     "AttributionEventsFileAttributes": ".attribution_events_file_attributes",
     "AttributionEventsFileData": ".attribution_events_file_data",
@@ -76,7 +71,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "NotificationDataUnion_FileProcessingResult": ".notification_data_union",
     "NotificationDataUnion_PayoutReconciliationFile": ".notification_data_union",
     "NotificationDataUnion_PushNotificationPlacementFile": ".notification_data_union",
-    "NotificationDataUnion_UserTransferUpdate": ".notification_data_union",
     "NotificationMetadata": ".notification_metadata",
     "NotificationPayload": ".notification_payload",
     "PayoutReconciliationFileAttributes": ".payout_reconciliation_file_attributes",
@@ -87,10 +81,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "PushNotificationPlacementFileRelationships": ".push_notification_placement_file_relationships",
     "RejectedTransactionRelationships": ".rejected_transaction_relationships",
     "UserReward": ".user_reward",
-    "UserTransferUpdateAttributes": ".user_transfer_update_attributes",
-    "UserTransferUpdateData": ".user_transfer_update_data",
-    "UserTransferUpdateRelationships": ".user_transfer_update_relationships",
-    "UserTransferUpdateStatus": ".user_transfer_update_status",
 }
 
 
@@ -142,7 +132,6 @@ __all__ = [
     "NotificationDataUnion_FileProcessingResult",
     "NotificationDataUnion_PayoutReconciliationFile",
     "NotificationDataUnion_PushNotificationPlacementFile",
-    "NotificationDataUnion_UserTransferUpdate",
     "NotificationMetadata",
     "NotificationPayload",
     "PayoutReconciliationFileAttributes",
@@ -153,8 +142,4 @@ __all__ = [
     "PushNotificationPlacementFileRelationships",
     "RejectedTransactionRelationships",
     "UserReward",
-    "UserTransferUpdateAttributes",
-    "UserTransferUpdateData",
-    "UserTransferUpdateRelationships",
-    "UserTransferUpdateStatus",
 ]

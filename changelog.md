@@ -1,3 +1,7 @@
+## 31.1.1 - 2026-12-17
+* SDK regeneration
+* Unable to analyze changes with AI, incrementing PATCH version.
+
 ## 31.1.0 - 2026-12-16
 ### Added
 * **`FileType`** — new `"payableStatementFile"` value is now accepted wherever a `FileType` is used, enabling filtering and retrieval of payable statement files via the files API. The `file_name` and `period_start` fields on `FileMetadataAttribute` are now also populated for this file type.

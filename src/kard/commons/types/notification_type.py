@@ -13,7 +13,6 @@ NotificationType = typing.Union[
         "emailNotificationPlacementFile",
         "payoutReconciliationFile",
         "attributionEventsFile",
-        "userTransferUpdate",
     ],
     typing.Any,
 ]

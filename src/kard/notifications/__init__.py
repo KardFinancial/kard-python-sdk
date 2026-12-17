@@ -33,7 +33,6 @@ if typing.TYPE_CHECKING:
         NotificationDataUnion_FileProcessingResult,
         NotificationDataUnion_PayoutReconciliationFile,
         NotificationDataUnion_PushNotificationPlacementFile,
-        NotificationDataUnion_UserTransferUpdate,
         NotificationMetadata,
         NotificationPayload,
         PayoutReconciliationFileAttributes,
@@ -44,10 +43,6 @@ if typing.TYPE_CHECKING:
         PushNotificationPlacementFileRelationships,
         RejectedTransactionRelationships,
         UserReward,
-        UserTransferUpdateAttributes,
-        UserTransferUpdateData,
-        UserTransferUpdateRelationships,
-        UserTransferUpdateStatus,
     )
     from . import subscriptions
     from .subscriptions import (
@@ -101,7 +96,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "NotificationDataUnion_FileProcessingResult": ".types",
     "NotificationDataUnion_PayoutReconciliationFile": ".types",
     "NotificationDataUnion_PushNotificationPlacementFile": ".types",
-    "NotificationDataUnion_UserTransferUpdate": ".types",
     "NotificationMetadata": ".types",
     "NotificationPayload": ".types",
     "PayoutReconciliationFileAttributes": ".types",
@@ -126,10 +120,6 @@ _dynamic_imports: typing.Dict[str, str] = {
     "UpdateSubscriptionRequestUnion_Subscription": ".subscriptions",
     "UpdateSubscriptionsResponseObject": ".subscriptions",
     "UserReward": ".types",
-    "UserTransferUpdateAttributes": ".types",
-    "UserTransferUpdateData": ".types",
-    "UserTransferUpdateRelationships": ".types",
-    "UserTransferUpdateStatus": ".types",
     "subscriptions": ".subscriptions",
 }
 
@@ -186,7 +176,6 @@ __all__ = [
     "NotificationDataUnion_FileProcessingResult",
     "NotificationDataUnion_PayoutReconciliationFile",
     "NotificationDataUnion_PushNotificationPlacementFile",
-    "NotificationDataUnion_UserTransferUpdate",
     "NotificationMetadata",
     "NotificationPayload",
     "PayoutReconciliationFileAttributes",
@@ -211,9 +200,5 @@ __all__ = [
     "UpdateSubscriptionRequestUnion_Subscription",
     "UpdateSubscriptionsResponseObject",
     "UserReward",
-    "UserTransferUpdateAttributes",
-    "UserTransferUpdateData",
-    "UserTransferUpdateRelationships",
-    "UserTransferUpdateStatus",
     "subscriptions",
 ]

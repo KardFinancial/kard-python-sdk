@@ -22,8 +22,6 @@ from .payout_reconciliation_file_relationships import PayoutReconciliationFileRe
 from .push_notification_placement_file_attributes import PushNotificationPlacementFileAttributes
 from .push_notification_placement_file_relationships import PushNotificationPlacementFileRelationships
 from .rejected_transaction_relationships import RejectedTransactionRelationships
-from .user_transfer_update_attributes import UserTransferUpdateAttributes
-from .user_transfer_update_relationships import UserTransferUpdateRelationships
 
 
 class NotificationDataUnion_EarnedRewardApproved(UniversalBaseModel):
@@ -168,22 +166,6 @@ class NotificationDataUnion_AttributionEventsFile(UniversalBaseModel):
             extra = pydantic.Extra.allow
 
 
-class NotificationDataUnion_UserTransferUpdate(UniversalBaseModel):
-    type: typing.Literal["userTransferUpdate"] = "userTransferUpdate"
-    id: str
-    attributes: UserTransferUpdateAttributes
-    relationships: UserTransferUpdateRelationships
-
-    if IS_PYDANTIC_V2:
-        model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
-    else:
-
-        class Config:
-            frozen = True
-            smart_union = True
-            extra = pydantic.Extra.allow
-
-
 NotificationDataUnion = typing_extensions.Annotated[
     typing.Union[
         NotificationDataUnion_EarnedRewardApproved,
@@ -195,7 +177,6 @@ NotificationDataUnion = typing_extensions.Annotated[
         NotificationDataUnion_EmailNotificationPlacementFile,
         NotificationDataUnion_PayoutReconciliationFile,
         NotificationDataUnion_AttributionEventsFile,
-        NotificationDataUnion_UserTransferUpdate,
     ],
     pydantic.Field(discriminator="type"),
 ]
