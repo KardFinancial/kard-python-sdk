@@ -1,3 +1,7 @@
+## 31.4.0 - 2026-12-17
+### Added
+* **`OfferAttribution.deactivation_date`** — new optional `datetime` field (aliased `deactivationDate`) indicating when the user's attribution on an offer expires (UTC); omitted when the offer is not activated, has no invalidation interval, or the user's events could not be loaded.
+
 ## 31.3.0 - 2026-12-17
 ### Added
 * **`TransactionCategoryAttributes`** and **`TransactionCategoryResource`** — new Pydantic models representing a sideloaded offer category resource returned when `offer.category` is requested via the `include` parameter.
