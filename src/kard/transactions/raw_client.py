@@ -562,7 +562,7 @@ class RawTransactionsClient:
             Time window for the returned transactions, ending now. Supported values are `12M`, `6M`, `3M`, and `YTD` (since January 1 of the current year). Defaults to `12M` when omitted. Also scopes `lifetimeRewardsInCents`, so the meta total always matches the returned rows.
 
         include : typing.Optional[str]
-            Comma-separated list of related resources to include in the response. Supported values are `merchant` and `offer`.
+            Comma-separated list of related resources to include in the response. Supported values are `merchant`, `offer` and `offer.category`. `offer.category` is a relationship path: it includes each offer's category, and the offers themselves, which then link to their category under `relationships`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1186,7 +1186,7 @@ class AsyncRawTransactionsClient:
             Time window for the returned transactions, ending now. Supported values are `12M`, `6M`, `3M`, and `YTD` (since January 1 of the current year). Defaults to `12M` when omitted. Also scopes `lifetimeRewardsInCents`, so the meta total always matches the returned rows.
 
         include : typing.Optional[str]
-            Comma-separated list of related resources to include in the response. Supported values are `merchant` and `offer`.
+            Comma-separated list of related resources to include in the response. Supported values are `merchant`, `offer` and `offer.category`. `offer.category` is a relationship path: it includes each offer's category, and the offers themselves, which then link to their category under `relationships`.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.

@@ -1,3 +1,11 @@
+## 31.3.0 - 2026-12-17
+### Added
+* **`TransactionCategoryAttributes`** and **`TransactionCategoryResource`** — new Pydantic models representing a sideloaded offer category resource returned when `offer.category` is requested via the `include` parameter.
+* **`TransactionIncludedResource_Category`** — new discriminated-union variant (type `"category"`) added to `TransactionIncludedResource`, enabling category resources to appear in the `included` array alongside merchants and offers.
+* **`TransactionOfferRelationships`** — new Pydantic model exposing a `category` relationship on offer included resources; surfaced as an optional `relationships` field on both `TransactionIncludedResource_Offer` and `TransactionOfferResource`.
+* **`TransactionOfferAttributes`** gains new optional fields: `name`, `terms`, `max_redemptions`, `start_date`, `expiration_date`, `is_targeted`, `min_transaction_amount`, `max_transaction_amount`, `min_reward_amount`, and `max_reward_amount`, providing richer offer detail alongside matched transactions.
+* **`include` parameter** on earned-rewards transaction methods now accepts `offer.category` as a relationship path, sideloading each offer's category and linking it under `relationships`.
+
 ## 31.2.0 - 2026-12-17
 ### Added
 * **`filter_can_redeem`** — new optional parameter on the list-offers methods of `RewardsClient` and `AsyncRewardsClient` (and their raw counterparts) that returns redeemable offers more precisely than the now-deprecated `filter_has_interacted`.

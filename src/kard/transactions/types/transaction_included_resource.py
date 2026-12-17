@@ -7,8 +7,10 @@ import typing
 import pydantic
 import typing_extensions
 from ...core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .transaction_category_attributes import TransactionCategoryAttributes
 from .transaction_merchant_attributes import TransactionMerchantAttributes
 from .transaction_offer_attributes import TransactionOfferAttributes
+from .transaction_offer_relationships import TransactionOfferRelationships
 
 
 class TransactionIncludedResource_Merchant(UniversalBaseModel):
@@ -30,6 +32,22 @@ class TransactionIncludedResource_Offer(UniversalBaseModel):
     type: typing.Literal["offer"] = "offer"
     id: str
     attributes: TransactionOfferAttributes
+    relationships: typing.Optional[TransactionOfferRelationships] = None
+
+    if IS_PYDANTIC_V2:
+        model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
+    else:
+
+        class Config:
+            frozen = True
+            smart_union = True
+            extra = pydantic.Extra.allow
+
+
+class TransactionIncludedResource_Category(UniversalBaseModel):
+    type: typing.Literal["category"] = "category"
+    id: str
+    attributes: TransactionCategoryAttributes
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
@@ -42,6 +60,8 @@ class TransactionIncludedResource_Offer(UniversalBaseModel):
 
 
 TransactionIncludedResource = typing_extensions.Annotated[
-    typing.Union[TransactionIncludedResource_Merchant, TransactionIncludedResource_Offer],
+    typing.Union[
+        TransactionIncludedResource_Merchant, TransactionIncludedResource_Offer, TransactionIncludedResource_Category
+    ],
     pydantic.Field(discriminator="type"),
 ]

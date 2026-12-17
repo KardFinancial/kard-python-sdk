@@ -51,15 +51,19 @@ if typing.TYPE_CHECKING:
         RewardedTransactionUnion_RewardedTransaction,
     )
     from .states import States
+    from .transaction_category_attributes import TransactionCategoryAttributes
+    from .transaction_category_resource import TransactionCategoryResource
     from .transaction_classification import TransactionClassification
     from .transaction_included_resource import (
         TransactionIncludedResource,
+        TransactionIncludedResource_Category,
         TransactionIncludedResource_Merchant,
         TransactionIncludedResource_Offer,
     )
     from .transaction_merchant_attributes import TransactionMerchantAttributes
     from .transaction_merchant_resource import TransactionMerchantResource
     from .transaction_offer_attributes import TransactionOfferAttributes
+    from .transaction_offer_relationships import TransactionOfferRelationships
     from .transaction_offer_resource import TransactionOfferResource
     from .transaction_payment_type import TransactionPaymentType
     from .transaction_status import TransactionStatus
@@ -119,13 +123,17 @@ _dynamic_imports: typing.Dict[str, str] = {
     "RewardedTransactionUnion_ApprovedTransaction": ".rewarded_transaction_union",
     "RewardedTransactionUnion_RewardedTransaction": ".rewarded_transaction_union",
     "States": ".states",
+    "TransactionCategoryAttributes": ".transaction_category_attributes",
+    "TransactionCategoryResource": ".transaction_category_resource",
     "TransactionClassification": ".transaction_classification",
     "TransactionIncludedResource": ".transaction_included_resource",
+    "TransactionIncludedResource_Category": ".transaction_included_resource",
     "TransactionIncludedResource_Merchant": ".transaction_included_resource",
     "TransactionIncludedResource_Offer": ".transaction_included_resource",
     "TransactionMerchantAttributes": ".transaction_merchant_attributes",
     "TransactionMerchantResource": ".transaction_merchant_resource",
     "TransactionOfferAttributes": ".transaction_offer_attributes",
+    "TransactionOfferRelationships": ".transaction_offer_relationships",
     "TransactionOfferResource": ".transaction_offer_resource",
     "TransactionPaymentType": ".transaction_payment_type",
     "TransactionStatus": ".transaction_status",
@@ -211,13 +219,17 @@ __all__ = [
     "RewardedTransactionUnion_ApprovedTransaction",
     "RewardedTransactionUnion_RewardedTransaction",
     "States",
+    "TransactionCategoryAttributes",
+    "TransactionCategoryResource",
     "TransactionClassification",
     "TransactionIncludedResource",
+    "TransactionIncludedResource_Category",
     "TransactionIncludedResource_Merchant",
     "TransactionIncludedResource_Offer",
     "TransactionMerchantAttributes",
     "TransactionMerchantResource",
     "TransactionOfferAttributes",
+    "TransactionOfferRelationships",
     "TransactionOfferResource",
     "TransactionPaymentType",
     "TransactionStatus",

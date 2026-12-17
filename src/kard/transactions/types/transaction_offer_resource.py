@@ -5,6 +5,7 @@ import typing
 import pydantic
 from ...core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .transaction_offer_attributes import TransactionOfferAttributes
+from .transaction_offer_relationships import TransactionOfferRelationships
 
 
 class TransactionOfferResource(UniversalBaseModel):
@@ -16,6 +17,11 @@ class TransactionOfferResource(UniversalBaseModel):
     attributes: TransactionOfferAttributes = pydantic.Field()
     """
     Offer attributes
+    """
+
+    relationships: typing.Optional[TransactionOfferRelationships] = pydantic.Field(default=None)
+    """
+    The offer's category. Only present when `offer.category` is included and the offer has one.
     """
 
     if IS_PYDANTIC_V2:
