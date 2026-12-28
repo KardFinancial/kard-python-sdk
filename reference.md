@@ -3342,7 +3342,7 @@ Call this endpoint to send attribution events made by a single enrolled user for
 ```python
 from kard import KardApi
 from kard.environment import KardApiEnvironment
-from kard.users.attributions import CreateAttributionRequestUnion_OfferAttribution, OfferAttributionAttributes, CreateAttributionRequestUnion_NotificationAttribution, NotificationAttributionAttributes
+from kard.users.attributions import CreateAttributionRequestUnion_OfferAttribution, OfferAttributionAttributes, AttributionState, CreateAttributionRequestUnion_NotificationAttribution, NotificationAttributionAttributes
 import datetime
 
 client = KardApi(
@@ -3369,6 +3369,18 @@ client.users.attributions.create(
                 event_code="IMPRESSION",
                 medium="EMAIL",
                 event_date=datetime.datetime.fromisoformat("2025-01-01T00:00:00+00:00"),
+            ),
+        ),
+        CreateAttributionRequestUnion_OfferAttribution(
+            attributes=OfferAttributionAttributes(
+                entity_id="60e4ba1da31c5a22a144c078",
+                event_code="IMPRESSION",
+                medium="PRE_LOGIN",
+                event_date=datetime.datetime.fromisoformat("2025-01-01T00:00:00+00:00"),
+                state=AttributionState(
+                    source="rewards-landing-page",
+                    channel="mobile-app",
+                ),
             ),
         ),
         CreateAttributionRequestUnion_NotificationAttribution(

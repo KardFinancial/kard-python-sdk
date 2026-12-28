@@ -1,3 +1,9 @@
+## 31.5.0 - 2026-12-28
+### Added
+* **`AttributionMedium`** and **`OfferMedium`** gain a new `"PRE_LOGIN"` literal value, allowing attribution events to be recorded for users who interact with offers before logging in.
+* **`AttributionState.source`** — new optional `str` field for free-text identification of where the attribution event originated (e.g. a specific email or a pre-login page); included in attribution event files and returned when listing attributions.
+* **`AttributionState.channel`** — new optional `str` field for free-text identification of where the attribution event took place (e.g. your website or mobile app); included in attribution event files and returned when listing attributions.
+
 ## 31.4.0 - 2026-12-17
 ### Added
 * **`OfferAttribution.deactivation_date`** — new optional `datetime` field (aliased `deactivationDate`) indicating when the user's attribution on an offer expires (UTC); omitted when the offer is not activated, has no invalidation interval, or the user's events could not be loaded.

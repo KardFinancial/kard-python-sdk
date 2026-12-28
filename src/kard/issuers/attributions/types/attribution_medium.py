@@ -2,4 +2,6 @@
 
 import typing
 
-AttributionMedium = typing.Union[typing.Literal["BROWSE", "EMAIL", "MAP", "SEARCH", "CTA", "PUSH"], typing.Any]
+AttributionMedium = typing.Union[
+    typing.Literal["BROWSE", "EMAIL", "MAP", "SEARCH", "CTA", "PUSH", "PRE_LOGIN"], typing.Any
+]

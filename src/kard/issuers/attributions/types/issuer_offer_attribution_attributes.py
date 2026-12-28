@@ -34,7 +34,7 @@ class IssuerOfferAttributionAttributes(UniversalBaseModel):
     ]
     state: typing.Optional[AttributionState] = pydantic.Field(default=None)
     """
-    Placement context, present only when you sent it
+    Placement context, plus `source` and `channel`. Each field is present only when you sent it.
     """
 
     if IS_PYDANTIC_V2:

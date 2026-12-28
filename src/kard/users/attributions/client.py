@@ -74,6 +74,7 @@ class AttributionsClient:
 
         from kard import KardApi
         from kard.users.attributions import (
+            AttributionState,
             CreateAttributionRequestUnion_NotificationAttribution,
             CreateAttributionRequestUnion_OfferAttribution,
             NotificationAttributionAttributes,
@@ -105,6 +106,20 @@ class AttributionsClient:
                         medium="EMAIL",
                         event_date=datetime.datetime.fromisoformat(
                             "2025-01-01 00:00:00+00:00",
+                        ),
+                    ),
+                ),
+                CreateAttributionRequestUnion_OfferAttribution(
+                    attributes=OfferAttributionAttributes(
+                        entity_id="60e4ba1da31c5a22a144c078",
+                        event_code="IMPRESSION",
+                        medium="PRE_LOGIN",
+                        event_date=datetime.datetime.fromisoformat(
+                            "2025-01-01 00:00:00+00:00",
+                        ),
+                        state=AttributionState(
+                            source="rewards-landing-page",
+                            channel="mobile-app",
                         ),
                     ),
                 ),
@@ -365,6 +380,7 @@ class AsyncAttributionsClient:
 
         from kard import AsyncKardApi
         from kard.users.attributions import (
+            AttributionState,
             CreateAttributionRequestUnion_NotificationAttribution,
             CreateAttributionRequestUnion_OfferAttribution,
             NotificationAttributionAttributes,
@@ -399,6 +415,20 @@ class AsyncAttributionsClient:
                             medium="EMAIL",
                             event_date=datetime.datetime.fromisoformat(
                                 "2025-01-01 00:00:00+00:00",
+                            ),
+                        ),
+                    ),
+                    CreateAttributionRequestUnion_OfferAttribution(
+                        attributes=OfferAttributionAttributes(
+                            entity_id="60e4ba1da31c5a22a144c078",
+                            event_code="IMPRESSION",
+                            medium="PRE_LOGIN",
+                            event_date=datetime.datetime.fromisoformat(
+                                "2025-01-01 00:00:00+00:00",
+                            ),
+                            state=AttributionState(
+                                source="rewards-landing-page",
+                                channel="mobile-app",
                             ),
                         ),
                     ),

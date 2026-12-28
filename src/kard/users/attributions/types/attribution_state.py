@@ -32,6 +32,19 @@ class AttributionState(UniversalBaseModel):
         FieldMetadata(alias="slotId"),
         pydantic.Field(alias="slotId", description="Stable identifier for the slot within the placement"),
     ] = None
+    source: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Free text naming where the attribution event came from, such as a specific email
+    or a pre-login page. Included in your attribution event files
+    and returned in `state` when you list attributions.
+    """
+
+    channel: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    Free text naming where the attribution event took place, such as your website or
+    your mobile app. Included in your attribution event files
+    and returned in `state` when you list attributions.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
